@@ -110,6 +110,48 @@ export function createSpeaker() {
     });
   }
 
+  // Quiet engine murmurs. A murmur never interrupts Daniel: it is only spoken
+  // when nothing else is speaking, and it does not touch the main speech
+  // generation, so Daniel's own timing is unchanged. Starting any main line
+  // cancels speech, which also stops a murmur in progress.
+  let murmurUtterance = null;
+
+  function isBusy() {
+    const synth = window.speechSynthesis;
+    return Boolean(synth && (synth.speaking || synth.pending));
+  }
+
+  function speakMurmur(text, rate, volume) {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') return Promise.resolve(false);
+    if (isBusy()) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      let timer = 0;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (murmurUtterance === utterance) murmurUtterance = null;
+        resolve(true);
+      };
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-GB';
+      utterance.rate = rate;
+      utterance.volume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.25));
+      if (chosen) utterance.voice = chosen;
+      utterance.onend = done;
+      utterance.onerror = done;
+      timer = setTimeout(done, watchdogMs(text, rate));
+      murmurUtterance = utterance;
+      try {
+        synth.speak(utterance);
+      } catch {
+        done();
+      }
+    });
+  }
+
   function cancel() {
     generation += 1;
     try {
@@ -120,7 +162,7 @@ export function createSpeaker() {
     finishCurrent(true);
   }
 
-  return { speak, cancel, setVoice };
+  return { speak, cancel, setVoice, speakMurmur, isBusy };
 }
 
 function watchdogMs(text, rate) {

@@ -90,6 +90,14 @@
         </div>
         <input id="volume" type="range" min="0" max="1" step="0.1" value="1" aria-valuetext="100 percent">
       </div>
+      <p class="switch-note">The Daniel voice switch turns Daniel off entirely, for example for the night. Daniel volume sets how loud he is, from quiet to full.</p>
+      <div class="switch-pair">
+        <button type="button" id="speech-packs-switch" class="toggle" role="switch" aria-checked="true" aria-describedby="speech-packs-note">
+          Speech packs
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="speech-packs-note" class="switch-note">A master switch for the extra spoken packs: scenic commentary, the word hoard, serious quotes, jokes from the joke book, and wisdom read during a game. Turn it off at night and back on in the morning. Your own switches for each pack stay as they are. Move announcements and Stockfish's comments are not affected. It is separate from the Daniel voice switch.</p>
       <div class="switch-pair">
         <button type="button" id="hoard-switch" class="toggle" role="switch" aria-checked="true" aria-describedby="hoard-note">
           Word hoard
@@ -104,6 +112,15 @@
           <option value="serious">Serious only</option>
           <option value="funny">Funny only</option>
         </select>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="aside-frequency">Daniel's witty asides</label>
+          <span id="aside-frequency-readout" class="readout" aria-hidden="true">4 of 10, occasional</span>
+        </div>
+        <input id="aside-frequency" type="range" min="0" max="10" step="1" value="4" aria-valuetext="Daniel's witty asides, 4 of 10, occasional" aria-describedby="aside-note">
+        <p id="aside-note" class="switch-note">Now and then, when the board turns dramatic, Daniel adds a short, wry aside of his own. There are four moods. Danger: the king is in check, Stockfish's evaluation swings sharply, or several pieces are hanging. Carnage: a run of captures, or lots of material leaving the board. Calm after the storm: things go quiet after a stormy stretch. Mismatch: one player has been well ahead for several moves, and Daniel pretends, tongue in cheek, that he might have helped the losing side. The aside comes after the move and all commentary have finished, so it never interrupts them, and there is a gap between asides. 0 turns the asides off.</p>
+        <p id="aside-now">No aside yet.</p>
       </div>
       <div class="field">
         <div class="slider-head">
@@ -549,6 +566,28 @@
         <p id="engine-depth-note" class="switch-note">From 2 plies, which is one move, up to full strength. This is used for commentary, hints, the word hoard check and the great clock.</p>
       </div>
       <p id="engine-note" data-eval-state="pending">Waiting for Stockfish.</p>
+      <div class="switch-pair">
+        <button type="button" id="murmur-switch" class="toggle" role="switch" aria-checked="true" aria-describedby="murmur-note">
+          Quiet engine murmurs
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="murmur-volume">Engine murmur volume</label>
+          <span id="murmur-volume-readout" class="readout" aria-hidden="true">25%</span>
+        </div>
+        <input id="murmur-volume" type="range" min="0" max="1" step="0.05" value="0.25" aria-valuetext="Engine murmur volume, 25 percent" aria-describedby="murmur-note">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="murmur-frequency">Engine murmur frequency</label>
+          <span id="murmur-frequency-readout" class="readout" aria-hidden="true">4 of 10</span>
+        </div>
+        <input id="murmur-frequency" type="range" min="1" max="10" step="1" value="4" aria-valuetext="Engine murmur frequency, 4 of 10, now and then, about one every 22 seconds" aria-describedby="murmur-note">
+      </div>
+      <p id="murmur-note" class="switch-note">While a game is playing, Daniel quietly murmurs what Stockfish seems to be considering, using its own thinking where it names moves, or a loose guess from the position. Every murmur is labelled as a guess. Murmurs only come in the gaps between Daniel's lines, never over them, and they are always quieter than Daniel. They are silent when Daniel is off.</p>
+      <p id="murmur-last" role="status" aria-live="off">No engine murmur yet.</p>
     </section>
 
     <section aria-labelledby="library-heading">

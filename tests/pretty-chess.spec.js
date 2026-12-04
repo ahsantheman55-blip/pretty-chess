@@ -223,6 +223,37 @@ test('drum, tick, great clock and depth sliders are saved with spoken values', a
   await expect(page.getByRole('switch', { name: 'Great clock', exact: true })).toHaveAttribute('aria-checked', 'true');
 });
 
+test('looping to the next master game does not repeat the intro Daniel just spoke', async ({ page }) => {
+  await page.goto('/?movetime=150');
+  await expect(page.locator('#game option')).toHaveCount(15);
+  await page.getByLabel('Choose a game').selectOption('opera-1858');
+  await expect(page.getByRole('switch', { name: 'Scenic commentary', exact: true })).toHaveAttribute('aria-checked', 'false');
+  const next = page.getByRole('button', { name: 'Next move', exact: true });
+  for (let step = 0; step < 50; step += 1) {
+    const text = await page.locator('#move-count').textContent();
+    if (/\bEnd\./.test(text || '')) break;
+    await next.click();
+  }
+  await expect(page.locator('#move-count')).toContainText('End.');
+  await page.locator('#speed-limit').fill('0.5');
+  await page.locator('#gap').fill('0.5');
+  await page.getByRole('switch', { name: 'Endless loop', exact: true }).click();
+  await expect(page.getByRole('switch', { name: 'Endless loop', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await page.evaluate(() => {
+    window.__spoken.length = 0;
+    window.__speech.length = 0;
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByLabel('Choose a game')).toHaveValue('lasker-bauer-1889', { timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => window.__spoken.some((line) => /pawn to f4/i.test(line))), { timeout: 10000 }).toBe(true);
+  const spoken = await page.evaluate(() => window.__spoken.slice());
+  const transition = spoken.find((line) => /Next game:/.test(line));
+  expect(transition).toMatch(/Emanuel Lasker against Johann Bauer/);
+  expect(transition).toMatch(/Lasker against Bauer/);
+  const introRepeats = spoken.filter((line) => /Lasker against Bauer/.test(line) && /Emanuel Lasker against Johann Bauer/.test(line));
+  expect(introRepeats, spoken.join('\n')).toHaveLength(1);
+});
+
 test('a preset moves every slider and Back to my settings restores them', async ({ page }) => {
   await page.goto('/?movetime=200');
   await page.locator('#drum-size').fill('0.2');

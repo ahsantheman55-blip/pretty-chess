@@ -11,6 +11,20 @@ export function createEngine({ moveTime, workerUrl, onError, depth = FULL_DEPTH 
   let dead = false;
   let engineName = 'Stockfish';
   let depthLimit = depth;
+  // Quiet engine murmurs: told when a search starts and ends, and given each
+  // info line while it runs. Listeners can never change the search result.
+  const thinkingListeners = new Set();
+  let searching = false;
+
+  function onThinking(listener) {
+    thinkingListeners.add(listener);
+  }
+
+  function notifyThinking(event) {
+    for (const listener of [...thinkingListeners]) {
+      try { listener(event); } catch { /* a listener must not stop the engine */ }
+    }
+  }
 
   const ready = boot().catch((error) => {
     dead = true;
@@ -72,9 +86,13 @@ export function createEngine({ moveTime, workerUrl, onError, depth = FULL_DEPTH 
       let evaluation = null;
       let depth = null;
       const side = sideToMove(fen);
+      searching = true;
+      notifyThinking({ type: 'start', fen });
       const limit = isFullDepth(depthLimit) ? moveTime + 15000 : Math.min(60000, 4000 + depthLimit * depthLimit * 80);
       const timer = setTimeout(() => {
         unlisten(handler);
+        searching = false;
+        notifyThinking({ type: 'end', fen });
         resolve({ evaluation, bestMove: null, depth });
       }, limit);
 
@@ -84,9 +102,12 @@ export function createEngine({ moveTime, workerUrl, onError, depth = FULL_DEPTH 
           evaluation = evaluationFromUci(info.kind, info.value, side);
           if (info.depth) depth = info.depth;
         }
+        if (line.startsWith('info ')) notifyThinking({ type: 'info', fen, line });
         if (!line.startsWith('bestmove')) return;
         clearTimeout(timer);
         unlisten(handler);
+        searching = false;
+        notifyThinking({ type: 'end', fen });
         resolve({ evaluation, bestMove: parseBestMove(line), depth });
       }
 
@@ -147,5 +168,5 @@ export function createEngine({ moveTime, workerUrl, onError, depth = FULL_DEPTH 
     return depthLimit;
   }
 
-  return { ready, analyse, clear, name, setDepth, getDepth, get dead() { return dead; } };
+  return { ready, analyse, clear, name, setDepth, getDepth, onThinking, get searching() { return searching; }, get dead() { return dead; } };
 }

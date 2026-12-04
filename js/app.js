@@ -62,6 +62,13 @@ import {
 import { gamePhase, leadSide, shouldToll, significance, toCp } from './great-clock.js';
 import { DEFAULT_SNAPSHOT, PRESET_MINE, applyPreset, presetById } from './presets.js';
 import {
+  ASIDE_DEFAULTS,
+  MOOD_NAMES,
+  asideFrequencySpeech,
+  clampAsideFrequency,
+  createAsideDirector,
+} from './daniel-moods.js';
+import {
   NUDGE_DEFAULTS,
   capSpeech,
   centreIntervalSpeech,
@@ -86,6 +93,17 @@ import {
 import { scenicChoice, withScenicNarration } from './scenic.js';
 import { readScenicEnabled, writeScenicEnabled } from './scenic-phrases.js';
 import { chooseVoice, createSpeaker } from './speech.js';
+import {
+  MURMUR_DEFAULTS,
+  chooseMurmur,
+  effectiveMurmurVolume,
+  murmurChoices,
+  murmurFrequencySpeech,
+  murmurGate,
+  murmurIntervalMs,
+  murmurVolumeSpeech,
+  parseThinkingLine,
+} from './murmurs.js';
 import {
   LEAVING_LINE,
   buildMasterIndex,
@@ -306,6 +324,9 @@ let nudgeDiagonals = false;
 let nudgeClamp = true;
 let greatClockBusyUntil = 0;
 let skipWeaveOnce = false;
+// Speech packs: a master switch for the optional spoken packs. On by default,
+// so everything already spoken stays as it was. Separate from the Daniel voice switch.
+let speechPacksOn = true;
 
 const engine = createEngine({
   moveTime,
@@ -621,6 +642,7 @@ function showSeriousQuote(quote, state) {
 }
 
 async function maybeReadSeriousQuote(plyIndex, my) {
+  if (!speechPacksOn) return;
   if (!seriousOn || !seriousPicker || !seriousQuotes.length || plyIndex < 0) return;
   const gap = frequencyGapPlies(Number(seriousFrequencyInput?.value));
   if (plyIndex - lastSeriousPly < gap) return;
@@ -987,6 +1009,7 @@ function loadGame(id, announceIt, options = {}) {
   moves = chess.history({ verbose: true });
   fens = moves.length ? [moves[0].before, ...moves.map((move) => move.after)] : [new Chess().fen()];
   ply = -1;
+  asideDirector.resetGame();
   if (gameSelect.value !== id) gameSelect.value = id;
   fillFocusChoices();
   analyser.reset();
@@ -999,7 +1022,9 @@ function loadGame(id, announceIt, options = {}) {
     const my = token;
     playing = true;
     refreshVoice();
-    showMove(my, { autoplay: true, withIntro: true });
+    // The loop transition line has already introduced the next game, so skip
+    // the title and players or Daniel would repeat those sentences at the start.
+    showMove(my, { autoplay: true, withIntro: options.withIntro !== false });
   }
 }
 
@@ -1185,6 +1210,8 @@ function followUp(my, autoplay, spokenText, hadEvaluation) {
       audio?.stopTicks();
       focusAnalysis();
       playMoveNudgeWhenClear(my);
+      // Stepping by hand: Daniel's aside, if any, follows once the move is fully spoken.
+      speakDanielAsideWhenIdle(ply, my);
       return;
     }
     settleAndContinue(my, latestText || spokenText);
@@ -1209,7 +1236,7 @@ function followUp(my, autoplay, spokenText, hadEvaluation) {
 
 function speakStep(my, text) {
   const early = linesFor(ply);
-  const phrase = scenicOn && voiceOn ? scenicRemark(ply) : '';
+  const phrase = scenicOn && voiceOn && speechPacksOn ? scenicRemark(ply) : '';
   const spoken = withScenicNarration([text, ...early, hoardRemark(ply)], phrase);
   utter(spoken, my, () => {
     if (my !== token || early.length) return;
@@ -1290,7 +1317,7 @@ function speechFor(plyIndex, leading) {
   const moveText = describeMove(moves[plyIndex], { omitSquare: drumsOn && drumsOnly });
   const hoard = hoardRemark(plyIndex);
   const parts = [...leading, moveText, ...early, hoard];
-  const phrase = scenicOn && voiceOn ? scenicRemark(plyIndex) : '';
+  const phrase = scenicOn && voiceOn && speechPacksOn ? scenicRemark(plyIndex) : '';
   return {
     text: withScenicNarration(parts, phrase),
     moveText: joinSpeech([...leading, moveText]),
@@ -1303,7 +1330,7 @@ function speechFor(plyIndex, leading) {
 // A hanging-piece remark is checked with Stockfish first: if the side that left the
 // piece is not worse off, it is treated as a deliberate, sound sacrifice and dropped.
 function hoardRemark(plyIndex) {
-  if (!hoardOn || !voiceOn || plyIndex - lastHoardPly < HOARD_COOLDOWN_PLIES) return '';
+  if (!hoardOn || !voiceOn || !speechPacksOn || plyIndex - lastHoardPly < HOARD_COOLDOWN_PLIES) return '';
   const style = hoardStyle.value || 'mixed';
   const mode = style === 'mixed' ? (plyIndex % 2 ? 'funny' : 'serious') : style;
   const remark = wordHoardRemark(moves, plyIndex, {
@@ -1317,6 +1344,82 @@ function hoardRemark(plyIndex) {
   });
   if (remark) lastHoardPly = plyIndex;
   return remark;
+}
+
+// Daniel's mood attributes: witty asides after the move and all commentary.
+const asideFrequencyInput = document.querySelector('#aside-frequency');
+const asideFrequencyReadout = document.querySelector('#aside-frequency-readout');
+const asideNow = document.querySelector('#aside-now');
+const asideDirector = createAsideDirector();
+
+function asideFrequency() {
+  return clampAsideFrequency(asideFrequencyInput?.value ?? ASIDE_DEFAULTS.frequency);
+}
+
+function updateAsideReadout() {
+  if (!asideFrequencyInput) return;
+  const text = asideFrequencySpeech(asideFrequencyInput.value);
+  asideFrequencyInput.setAttribute('aria-valuetext', text);
+  if (asideFrequencyReadout) asideFrequencyReadout.textContent = text.split(', ').slice(1).join(', ');
+}
+
+restoreNumber(asideFrequencyInput, null, 'pc-aside-frequency', ASIDE_DEFAULTS.frequency, '');
+updateAsideReadout();
+asideFrequencyInput?.addEventListener('input', () => {
+  updateAsideReadout();
+  storeValue('pc-aside-frequency', asideFrequencyInput.value);
+});
+
+// During autoplay this runs in the pause before the next move, after the move,
+// the commentary and any serious quote. It waits until the sound tail is done.
+async function maybeSpeakDanielAside(plyIndex, my) {
+  if (plyIndex < 0) return;
+  const evalAt = (fen) => analyser.get(fen)?.evaluation || null;
+  asideDirector.observe({ moves, ply: plyIndex, evalAt });
+  if (asideFrequency() === 0) return;
+  if (wisdomLoop?.running?.() || speechActive) return;
+  const aside = asideDirector.consider({
+    moves,
+    ply: plyIndex,
+    evalAt: (fen) => analyser.get(fen)?.evaluation || null,
+    frequency: asideFrequency(),
+  });
+  if (!aside || my !== token) return;
+  showAside(aside);
+  await delay(300, my);
+  if (my !== token || !playing) return;
+  if (voiceOn) {
+    setSpeechFlag(true);
+    await speaker.speak(aside.text, rate(), danielVolume());
+    setSpeechFlag(false);
+  } else {
+    announce(aside.text);
+  }
+  await delay(400, my);
+}
+
+// Stepping by hand with Next move: there is no pause to slot into, so the aside is
+// spoken only once Daniel has finished, and it is dropped if anything else starts.
+function speakDanielAsideWhenIdle(plyIndex, my) {
+  if (asideFrequency() === 0 || plyIndex < 0) return;
+  asideDirector.observe({ moves, ply: plyIndex, evalAt: (fen) => analyser.get(fen)?.evaluation || null });
+  window.setTimeout(() => {
+    if (my !== token || playing || speechActive || wisdomLoop?.running?.()) return;
+    const aside = asideDirector.consider({
+      moves,
+      ply: plyIndex,
+      evalAt: (fen) => analyser.get(fen)?.evaluation || null,
+      frequency: asideFrequency(),
+    });
+    if (!aside) return;
+    showAside(aside);
+    if (voiceOn) speaker.speak(aside.text, rate(), danielVolume());
+    else announce(aside.text);
+  }, 700);
+}
+
+function showAside(aside) {
+  if (asideNow) asideNow.textContent = `Last aside (${MOOD_NAMES[aside.mood]}): ${aside.text}`;
 }
 
 function scenicRemark(plyIndex) {
@@ -1497,7 +1600,7 @@ function settleAndContinue(my, spokenText) {
     await playMoveNudgeWhenClear(my);
     if (my !== token || !playing) return false;
     const move = moves[ply];
-    if (wisdomQuiet && wisdomLoop && ply - lastWisdomPly >= WISDOM_EVERY_PLIES) {
+    if (wisdomQuiet && speechPacksOn && wisdomLoop && ply - lastWisdomPly >= WISDOM_EVERY_PLIES) {
       const record = analyser.get(currentPositionFen());
       const whiteCp = record?.evaluation?.type === 'cp' ? record.evaluation.whiteCp : null;
       if (isQuietPosition({ moves, ply, whiteCp })) {
@@ -1507,6 +1610,8 @@ function settleAndContinue(my, spokenText) {
       }
     }
     await maybeReadSeriousQuote(ply, my);
+    if (my !== token || !playing) return false;
+    await maybeSpeakDanielAside(ply, my);
     if (my !== token || !playing) return false;
     let pauseMs = pauseAfter(spokenText);
     let gateMs = 0;
@@ -1607,12 +1712,12 @@ function beginNextGame() {
   if (!loopOn || !collectionId) return;
   const next = games[nextCollectionIndex(games.map((item) => item.id), collectionId)];
   if (!next) return;
-  const line = transitionLine({ scenic: scenicOn, next, seed: loopSeed(collectionId) });
+  const line = transitionLine({ scenic: scenicOn && speechPacksOn, next, seed: loopSeed(collectionId) });
   announce(line);
   const my = token;
   const go = () => {
     if (my !== token || !loopOn) return;
-    loadGame(next.id, false, { autoplay: true });
+    loadGame(next.id, false, { autoplay: true, withIntro: false });
   };
   if (voiceOn) speaker.speak(line, rate(), danielVolume()).then(go);
   else go();
@@ -2789,3 +2894,138 @@ function allSquares() {
   }
   return squares;
 }
+
+// ---------------------------------------------------------------------------
+// Speech packs master switch, and quiet engine murmurs.
+// ---------------------------------------------------------------------------
+const speechPacksSwitch = document.querySelector('#speech-packs-switch');
+const murmurSwitch = document.querySelector('#murmur-switch');
+const murmurVolumeInput = document.querySelector('#murmur-volume');
+const murmurVolumeReadout = document.querySelector('#murmur-volume-readout');
+const murmurFrequencyInput = document.querySelector('#murmur-frequency');
+const murmurFrequencyReadout = document.querySelector('#murmur-frequency-readout');
+const murmurLast = document.querySelector('#murmur-last');
+
+speechPacksOn = readFlagDefault('pc-speech-packs', true);
+speechPacksSwitch?.setAttribute('aria-checked', speechPacksOn ? 'true' : 'false');
+speechPacksSwitch?.addEventListener('click', () => setSwitch(speechPacksSwitch, (value) => { speechPacksOn = value; }, 'pc-speech-packs'));
+
+let murmursOn = readFlagDefault('pc-engine-murmurs', true);
+murmurSwitch?.setAttribute('aria-checked', murmursOn ? 'true' : 'false');
+murmurSwitch?.addEventListener('click', () => setSwitch(murmurSwitch, (value) => { murmursOn = value; }, 'pc-engine-murmurs'));
+
+function showMurmurVolume() {
+  if (!murmurVolumeInput) return;
+  const value = Number(murmurVolumeInput.value);
+  murmurVolumeInput.setAttribute('aria-valuetext', murmurVolumeSpeech(value));
+  if (murmurVolumeReadout) murmurVolumeReadout.textContent = `${Math.round(value * 100)}%`;
+}
+
+function showMurmurFrequency() {
+  if (!murmurFrequencyInput) return;
+  const text = murmurFrequencySpeech(murmurFrequencyInput.value);
+  murmurFrequencyInput.setAttribute('aria-valuetext', text);
+  if (murmurFrequencyReadout) murmurFrequencyReadout.textContent = `${Math.round(Number(murmurFrequencyInput.value))} of 10`;
+}
+
+restoreNumber(murmurVolumeInput, null, 'pc-murmur-volume', MURMUR_DEFAULTS.volume, '');
+restoreNumber(murmurFrequencyInput, null, 'pc-murmur-frequency', MURMUR_DEFAULTS.frequency, '');
+showMurmurVolume();
+showMurmurFrequency();
+murmurVolumeInput?.addEventListener('input', () => {
+  showMurmurVolume();
+  storeValue('pc-murmur-volume', murmurVolumeInput.value);
+});
+murmurFrequencyInput?.addEventListener('input', () => {
+  showMurmurFrequency();
+  storeValue('pc-murmur-frequency', murmurFrequencyInput.value);
+});
+
+// What Stockfish is looking at, from its own info lines, kept per position.
+const engineThoughts = new Map();
+let engineThinkingNow = false;
+
+function thoughtFor(fen) {
+  return engineThoughts.get(fen) || null;
+}
+
+engine.onThinking((event) => {
+  if (event.type === 'start') {
+    engineThinkingNow = true;
+    return;
+  }
+  if (event.type === 'end') {
+    engineThinkingNow = false;
+    const thought = thoughtFor(event.fen);
+    if (thought) thought.endedAt = performance.now();
+    return;
+  }
+  const parsed = parseThinkingLine(event.line);
+  if (!parsed) return;
+  const thought = thoughtFor(event.fen) || { pv: [], currMove: null, depth: null, endedAt: null };
+  if (parsed.pv.length && (parsed.depth == null || thought.depth == null || parsed.depth >= thought.depth)) {
+    thought.pv = parsed.pv;
+    if (parsed.depth != null) thought.depth = parsed.depth;
+  }
+  if (parsed.currMove) thought.currMove = parsed.currMove;
+  engineThoughts.set(event.fen, thought);
+  if (engineThoughts.size > 60) engineThoughts.delete(engineThoughts.keys().next().value);
+});
+
+let lastSpeechEndedAt = performance.now();
+let lastMurmurAt = -Infinity;
+let lastMurmurText = '';
+let murmurSpeaking = false;
+let murmurSeed = 0;
+window.__pcMurmurLog = [];
+
+// Daniel is counted as speaking while the app's speech flag is set, or while
+// the browser says any speech is in progress.
+function danielBusy() {
+  return speechActive || Boolean(speaker.isBusy?.());
+}
+
+function noteSpeechState() {
+  if (danielBusy()) lastSpeechEndedAt = performance.now();
+}
+
+function maybeMurmur() {
+  const now = performance.now();
+  noteSpeechState();
+  if (!murmurVolumeInput || !murmurFrequencyInput || murmurSpeaking) return;
+  const fen = currentPositionFen();
+  const thought = thoughtFor(fen);
+  const thinkingHere = engineThinkingNow || engine.searching;
+  const thoughtAgeMs = thought ? (thought.endedAt == null ? 0 : now - thought.endedAt) : Infinity;
+  const frequency = Number(murmurFrequencyInput.value);
+  const allowed = murmurGate({
+    enabled: murmursOn,
+    volume: Number(murmurVolumeInput.value),
+    danielOn: voiceOn,
+    playing,
+    engineThinking: thinkingHere,
+    thoughtAgeMs,
+    speaking: danielBusy(),
+    msSinceSpeech: now - lastSpeechEndedAt,
+    msSinceMurmur: now - lastMurmurAt,
+    intervalMs: murmurIntervalMs(frequency),
+  });
+  if (!allowed || !fen) return;
+  murmurSeed += 1;
+  const choices = murmurChoices({ fen, thinking: thought, seed: murmurSeed });
+  const text = chooseMurmur(choices, lastMurmurText);
+  if (!text) return;
+  const volume = effectiveMurmurVolume(Number(murmurVolumeInput.value), danielVolume());
+  if (volume <= 0) return;
+  lastMurmurAt = now;
+  lastMurmurText = text;
+  murmurSpeaking = true;
+  window.__pcMurmurLog.push({ text, volume, at: now, fromEngine: Boolean(thought && (thought.pv.length || thought.currMove)) });
+  if (murmurLast) murmurLast.textContent = `Last engine murmur: ${text}`;
+  speaker.speakMurmur(text, rate(), volume).finally(() => {
+    murmurSpeaking = false;
+    lastSpeechEndedAt = performance.now();
+  });
+}
+
+window.setInterval(maybeMurmur, 500);
