@@ -1,0 +1,261 @@
+{
+  "about": "Daniel's word hoard. Each theme has serious lines and funny lines. Placeholders you may use: {piece}, {square}, {side}, {opponent}, {target}, {attacker}. See LEXICON.md for how to add your own lines in data/lexicon-custom.json.",
+  "themes": [
+    {
+      "id": "useless-sacrifice",
+      "description": "A piece is given up for nothing useful in return, like reenacting a lost cause.",
+      "detector": "TODO stub. Needs an engine judgement: the mover loses material and the evaluation drops sharply with no follow-up.",
+      "serious": [
+        "{side} gives up the {piece} on {square} for nothing much in return.",
+        "A sacrifice without compensation. The {piece} is gone, and the position is no better for it.",
+        "That {piece} has been spent, and {side} has little to show for it."
+      ],
+      "funny": [
+        "Are you a historian?",
+        "The {piece} has re-enacted a famous last stand, and history has repeated itself.",
+        "{side} offers the {piece} as a gift. {opponent} accepts, with thanks.",
+        "A noble gesture from the {piece}. Sadly, nobility does not win games."
+      ]
+    },
+    {
+      "id": "abandoned-post",
+      "description": "A piece leaves an important post or outpost, giving up control of a key square.",
+      "detector": "TODO stub. Needs a notion of an outpost: a square supported by a pawn that enemy pawns cannot challenge.",
+      "serious": [
+        "The {piece} leaves its post on {square}, and the square is left unguarded.",
+        "{side} gives up the outpost on {square}. That is a useful square to lose.",
+        "The {piece} walks away from {square}, and {opponent} may be glad to take its place."
+      ],
+      "funny": [
+        "The {piece} has left its post on {square}. Someone should put up a sign saying back in five minutes.",
+        "The guard on {square} has gone for a stroll. The gate is open.",
+        "That outpost on {square} was rather comfortable. Pity the {piece} has moved out."
+      ]
+    },
+    {
+      "id": "last-defender",
+      "description": "The last piece defending an important piece or square is traded off.",
+      "detector": "TODO stub. Needs tracking of defenders before and after a trade.",
+      "serious": [
+        "{side} trades off the last defender of {target}.",
+        "The {piece} was the last piece guarding {target}, and now it is gone.",
+        "With the last defender exchanged, {target} is left to look after itself."
+      ],
+      "funny": [
+        "The last defender has been traded away. {target} is now receiving visitors.",
+        "That was the final bodyguard. {target} will have to manage alone.",
+        "{side} swaps off the last defender, rather like lending out the only umbrella on a rainy day."
+      ]
+    },
+    {
+      "id": "overextended-knight",
+      "description": "A knight has gone far ahead of its own army, with little support nearby.",
+      "detector": "Real. Fires when the piece just moved is a knight, it stands on the sixth, seventh or eighth rank counting from its own side (ranks 6 to 8 for White, ranks 3 to 1 for Black), no friendly piece is within two squares of it in any direction, and no friendly piece defends it.",
+      "serious": [
+        "The knight on {square} is far ahead of its army, with little support nearby.",
+        "{side}'s knight has ventured deep into {opponent}'s half, and it stands alone.",
+        "An adventurous knight on {square}, but it has outrun its friends."
+      ],
+      "funny": [
+        "The knight on {square} is so far ahead it may need to send a postcard home.",
+        "That knight has gone exploring. Brave, certainly. Supported, not so much.",
+        "The knight on {square} is swaying in the wind, well ahead of the regiment."
+      ]
+    },
+    {
+      "id": "repeated-moves",
+      "description": "A piece goes back and forth, repeating moves or shuffling on the spot.",
+      "detector": "Real. Fires when the same side moves the same piece straight back to the square it came from two plies earlier, for example knight f3 to g5 and then g5 to f3.",
+      "serious": [
+        "The {piece} goes back to {square}. {side} is repeating moves.",
+        "{side} shuffles the {piece} back and forth, with no clear plan yet.",
+        "The same {piece} returns to {square}. The position has not changed much."
+      ],
+      "funny": [
+        "The {piece} is back on {square}. It has been quite the shift.",
+        "Back and forth goes the {piece}, like a pendulum with opinions.",
+        "{side} moves the {piece} to and fro. Perhaps it is waiting for the kettle to boil."
+      ]
+    },
+    {
+      "id": "greedy-pin",
+      "description": "A capture that looks tempting but leaves the capturing piece pinned.",
+      "detector": "Real. Fires when the move just played is a capture and the capturing piece, on its new square, is pinned to its own king along a rank, file or diagonal. Castling and en passant are skipped.",
+      "serious": [
+        "The {piece} takes on {square}, but now it is pinned.",
+        "A tempting capture, yet the {piece} on {square} cannot move freely any more.",
+        "{side} wins material on {square}, but the {piece} is tied to its king."
+      ],
+      "funny": [
+        "A greedy capture, and now the {piece} is pinned to the spot.",
+        "The {piece} grabbed the prize on {square}. The prize came with a chain attached.",
+        "{side} could not resist the capture. The {piece} is now stuck like a coat on a hook."
+      ]
+    },
+    {
+      "id": "blocked-own-rook",
+      "description": "A player puts one of their own pieces in the way of their own rook.",
+      "detector": "TODO stub. Needs a check of whether the moved piece now stands on a line between its own rook and its target.",
+      "serious": [
+        "{side} puts the {piece} in front of its own rook.",
+        "The {piece} on {square} now blocks its own rook along the line.",
+        "{side}'s rook has lost its view, because its own {piece} is in the way."
+      ],
+      "funny": [
+        "The {piece} is standing right in front of its own rook. The rook would like a word.",
+        "{side} parks the {piece} on {square}, exactly where the rook wanted to go.",
+        "The rook had plans. Its own {piece} has politely cancelled them."
+      ]
+    },
+    {
+      "id": "retreat-not-advance",
+      "description": "A piece retreats when moving forward would have been better.",
+      "detector": "TODO stub. Needs an engine comparison between the retreat played and the best advancing move.",
+      "serious": [
+        "The {piece} retreats to {square}, when moving forward was the better choice.",
+        "{side} pulls the {piece} back. An advance would have kept the initiative.",
+        "A step backwards for the {piece}. The position called for a step forwards."
+      ],
+      "funny": [
+        "The {piece} retreats to {square}. Backwards is a direction, but not the best one today.",
+        "{side} takes a cautious step back. The {piece} may be admiring the view from behind.",
+        "Retreat, says the {piece}. Forward, said the position."
+      ]
+    },
+    {
+      "id": "hanging-piece",
+      "description": "A piece is left attacked and undefended, free for the opponent to take.",
+      "detector": "Real. Fires when the piece just moved, if it is not a king or pawn, is attacked by a less valuable enemy piece, or is attacked and not defended by any friendly piece. Pieces that stayed still are not judged, because master games often leave them attacked on purpose, as bait.",
+      "serious": [
+        "The {piece} on {square} is attacked and undefended.",
+        "{side} leaves the {piece} on {square} hanging. {opponent} can take it.",
+        "The {piece} on {square} has no defender, and {attacker} is watching it."
+      ],
+      "funny": [
+        "The {piece} on {square} is hanging out to dry.",
+        "That {piece} on {square} is standing in the rain with no umbrella.",
+        "The {piece} on {square} is unguarded. {opponent}, your move, and what a move it could be."
+      ]
+    },
+    {
+      "id": "king-walk",
+      "description": "A king walks out into the open while there are still many pieces on the board.",
+      "detector": "TODO stub. Needs a count of remaining pieces and a check of whether the king has left shelter.",
+      "serious": [
+        "The king walks to {square}, with many pieces still on the board.",
+        "{side}'s king sets off on a journey. It is a bold decision.",
+        "The king moves into the open on {square}, and {opponent} may take an interest."
+      ],
+      "funny": [
+        "The king has gone for a walk. Let us hope it packed a coat.",
+        "{side}'s king strolls to {square}, as if out for a Sunday constitutional.",
+        "A royal tour of {square}. The locals, sadly, are not friendly."
+      ]
+    },
+    {
+      "id": "early-queen",
+      "description": "The queen comes out early in the opening, before the other pieces are developed.",
+      "detector": "TODO stub. Needs a check of move number and how many minor pieces are still at home.",
+      "serious": [
+        "The queen comes out early, to {square}.",
+        "{side} brings the queen into play before the minor pieces are developed.",
+        "An early queen to {square}. {opponent} may gain time by attacking it."
+      ],
+      "funny": [
+        "The queen is out early. She has not waited for the rest of the party.",
+        "{side} sends the queen to {square} before breakfast, so to speak.",
+        "An early outing for the queen. The knights and bishops are still in their dressing gowns."
+      ]
+    },
+    {
+      "id": "fork",
+      "description": "One piece attacks two or more enemy pieces at the same time.",
+      "detector": "TODO stub. Needs counting how many enemy pieces the moved piece attacks, with a note on their value.",
+      "serious": [
+        "The {piece} on {square} forks two enemy pieces at once.",
+        "{side}'s {piece} attacks {target} and another piece at the same time.",
+        "A fork from {square}. {opponent} cannot save everything."
+      ],
+      "funny": [
+        "A fork. The {piece} on {square} is asking {opponent} which piece it would like to keep.",
+        "The {piece} attacks two things at once, like a waiter carrying two trays.",
+        "Fork on {square}. {opponent} has a choice, and neither option is a nice one."
+      ]
+    },
+    {
+      "id": "back-rank-weakness",
+      "description": "A king on the back rank is boxed in by its own pawns and vulnerable to a rook or queen.",
+      "detector": "TODO stub. Needs a check of the king on its back rank, its own pawns in front, and an enemy rook or queen on an open line.",
+      "serious": [
+        "{side}'s king is short of air on the back rank.",
+        "The back rank is weak. A rook or queen could cause real trouble there.",
+        "{side} has no escape square for the king along the back rank."
+      ],
+      "funny": [
+        "The king on the back rank is a little boxed in, like a cat in a cupboard.",
+        "{side}'s king would like a window on the back rank. There is not one.",
+        "The back rank looks tidy, but the king is quietly hoping nobody notices."
+      ]
+    },
+    {
+      "id": "pawn-storm",
+      "description": "Several pawns advance together to attack the enemy king or position.",
+      "detector": "TODO stub. Needs tracking of pawn advances on one wing over several moves.",
+      "serious": [
+        "{side} pushes the pawns forward together, starting a pawn storm.",
+        "The pawns roll on towards {opponent}'s king.",
+        "{side} gains ground with the pawns, and the pressure grows."
+      ],
+      "funny": [
+        "Here come the pawns, marching like a small but determined brass band.",
+        "{side}'s pawns are on the move, and they are not stopping for tea.",
+        "A pawn storm is gathering. Somebody fetch the umbrellas."
+      ]
+    },
+    {
+      "id": "lone-passed-pawn",
+      "description": "A single passed pawn with no support becomes the main feature of the position.",
+      "detector": "TODO stub. Needs passed-pawn detection and a check that no friendly pawns support it.",
+      "serious": [
+        "The passed pawn on {square} is alone, but it is dangerous.",
+        "{side}'s lone passed pawn could decide the game.",
+        "Everything revolves around the passed pawn on {square}."
+      ],
+      "funny": [
+        "The lone passed pawn on {square} is a small piece with very big dreams.",
+        "One little pawn, all on its own, marching towards a crown.",
+        "That passed pawn is the star of the show, and it knows it."
+      ]
+    },
+    {
+      "id": "stalemate-trick",
+      "description": "The losing side hopes for stalemate, so the winning side must be careful.",
+      "detector": "TODO stub. Needs checking whether the side to move would have no legal moves if it were not in check.",
+      "serious": [
+        "{side} must be careful here. Stalemate is a real possibility.",
+        "The losing side is hoping for stalemate.",
+        "A careless move could leave {opponent} with no legal moves and no check."
+      ],
+      "funny": [
+        "Careful now. Stalemate is hiding behind the sofa.",
+        "{opponent} has no pieces left to move, and is quietly hoping for a draw.",
+        "One greedy capture too many, and the game ends in a handshake."
+      ]
+    },
+    {
+      "id": "desperado",
+      "description": "A piece that is lost anyway captures something first, to sell itself dearly.",
+      "detector": "TODO stub. Needs knowing the moved piece was attacked and doomed before it captured.",
+      "serious": [
+        "The {piece} is lost anyway, so it takes {target} first.",
+        "A desperado. {side}'s doomed {piece} sells itself as dearly as it can.",
+        "The {piece} cannot be saved, but it takes something with it."
+      ],
+      "funny": [
+        "The {piece} knows it is doomed, and has decided to take a souvenir.",
+        "If the {piece} must go, it will not go alone.",
+        "A last defiant capture from the {piece}. Very dramatic, very {side}."
+      ]
+    }
+  ]
+}

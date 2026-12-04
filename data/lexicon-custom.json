@@ -1,0 +1,5 @@
+{
+  "about": "Ahsan's own lines. Add 20 to 30 lines here with no code changes. To add lines to an existing theme, use that theme's id and put your lines in serious or funny. To add a new theme, give it a new id, a description, and serious and funny lines. Placeholders: {piece}, {square}, {side}, {opponent}, {target}, {attacker}. See LEXICON.md.",
+  "themes": [
+  ]
+}

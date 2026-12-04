@@ -1,0 +1,796 @@
+{
+  "about": "Pause gates. Each gate marks one kind of pause with its own sound, so a pause is never generic silence. Add a gate by adding an object to the gates list: no code change is needed. Precedence: an enabled exception gate that matches always wins and removes the pause. Otherwise the matching sound gate with the highest specificity plays. A tie goes to the gate listed first. Move-gap gates with a tension value pause for a length set by the tension scale below, instead of durationMs.",
+  "version": 1,
+  "facts": "Facts for move-gap triggers: ply (0 is White's first move), color (w or b), piece (p n b r q k), captured, fromRank, toRank, rankDelta (toRank minus fromRank), rankDistance, fileDelta, fileDistance, pawnDoubleStep, castle, check, pawnsBump, pawnsDiagonalTouch, majorPieceThreat, overconfidentVsPanic, mutualDeadlyAttacks, usedEngine. Tests: equals, in, min, max, not.",
+  "gates": [
+    {
+      "id": "wisdom-between-quotes",
+      "name": "Wisdom chime",
+      "description": "The signature pause between two wisdom quotations: a soft two-note wooden chime rising a fifth, with a faint singing-bowl shimmer, then quiet until about two seconds have passed in total.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 100,
+      "trigger": {
+        "event": "wisdom-gap"
+      },
+      "leadInMs": 200,
+      "durationMs": 2000,
+      "sound": {
+        "layers": [
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.025,
+            "gain": 0.05,
+            "filter": "bandpass",
+            "filterFreq": 1800,
+            "q": 2
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 392.0,
+            "at": 0,
+            "attack": 0.004,
+            "decay": 0.45,
+            "gain": 0.3,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                3.93,
+                0.25
+              ],
+              [
+                10.6,
+                0.06
+              ]
+            ],
+            "tilt": 0.5,
+            "pan": -0.15
+          },
+          {
+            "kind": "noise",
+            "at": 0.17,
+            "attack": 0.001,
+            "decay": 0.025,
+            "gain": 0.05,
+            "filter": "bandpass",
+            "filterFreq": 2200,
+            "q": 2
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 587.33,
+            "at": 0.17,
+            "attack": 0.004,
+            "decay": 0.6,
+            "gain": 0.28,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                3.93,
+                0.22
+              ],
+              [
+                10.6,
+                0.05
+              ]
+            ],
+            "tilt": 0.5,
+            "pan": 0.15
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 1174.66,
+            "at": 0.2,
+            "attack": 0.08,
+            "decay": 0.7,
+            "gain": 0.05,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                1.0025,
+                1
+              ]
+            ],
+            "tilt": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gameplay-to-commentary",
+      "name": "Commentary switch-on buzz",
+      "description": "Between the spoken move and Daniel's commentary on it: a short telephone-style buzz with a click, rising slightly, so the ear knows the commentator is taking over. It buzzes and never clicks like a piece or drums like a square.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 100,
+      "trigger": {
+        "event": "commentary-handover"
+      },
+      "leadInMs": 60,
+      "durationMs": 420,
+      "sound": {
+        "layers": [
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.012,
+            "gain": 0.36,
+            "filter": "highpass",
+            "filterFreq": 3000,
+            "q": 0.7
+          },
+          {
+            "kind": "tone",
+            "wave": "sawtooth",
+            "freq": 150,
+            "freqEnd": 190,
+            "at": 0.01,
+            "attack": 0.015,
+            "decay": 0.22,
+            "gain": 0.48,
+            "filter": "bandpass",
+            "filterFreq": 1100,
+            "q": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "overconfident-vs-panic",
+      "name": "Swelling heartbeat",
+      "description": "One side is cruising towards an easy win while the other is in trouble or feels checkmate coming: a slow, low heartbeat, lub-dub twice, then a long held pause.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 90,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "overconfidentVsPanic",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 70,
+            "freqEnd": 55,
+            "at": 0,
+            "attack": 0.01,
+            "decay": 0.18,
+            "gain": 0.4
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 62,
+            "freqEnd": 50,
+            "at": 0.22,
+            "attack": 0.01,
+            "decay": 0.2,
+            "gain": 0.3
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 70,
+            "freqEnd": 55,
+            "at": 0.95,
+            "attack": 0.01,
+            "decay": 0.18,
+            "gain": 0.36
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 62,
+            "freqEnd": 50,
+            "at": 1.17,
+            "attack": 0.01,
+            "decay": 0.22,
+            "gain": 0.26
+          }
+        ]
+      }
+    },
+    {
+      "id": "mutual-deadly-attacks",
+      "name": "Duelling drones",
+      "description": "Both sides have equal but deadly attacks: two low, slightly clashing drones, one in each ear, swell and fade, then a long held pause.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 89,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "mutualDeadlyAttacks",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "sawtooth",
+            "freq": 110,
+            "at": 0,
+            "attack": 0.4,
+            "decay": 1.2,
+            "gain": 0.175,
+            "filter": "lowpass",
+            "filterFreq": 600,
+            "q": 0.7,
+            "pan": -0.5
+          },
+          {
+            "kind": "tone",
+            "wave": "sawtooth",
+            "freq": 116.5,
+            "at": 0.05,
+            "attack": 0.4,
+            "decay": 1.2,
+            "gain": 0.175,
+            "filter": "lowpass",
+            "filterFreq": 600,
+            "q": 0.7,
+            "pan": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "check",
+      "name": "Two-tone alert knock",
+      "description": "A check: two firm, muted knocks, the second higher, like a warning tap on a door.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 50,
+      "tension": 0.45,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "check",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "square",
+            "freq": 392,
+            "at": 0,
+            "attack": 0.002,
+            "decay": 0.12,
+            "gain": 0.22,
+            "filter": "lowpass",
+            "filterFreq": 1500,
+            "q": 0.7
+          },
+          {
+            "kind": "tone",
+            "wave": "square",
+            "freq": 523.25,
+            "at": 0.12,
+            "attack": 0.002,
+            "decay": 0.16,
+            "gain": 0.22,
+            "filter": "lowpass",
+            "filterFreq": 1500,
+            "q": 0.7
+          }
+        ]
+      }
+    },
+    {
+      "id": "major-piece-threat",
+      "name": "Low tremor",
+      "description": "The move attacks an enemy queen or rook: a low, shivering tremor.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 45,
+      "tension": 0.35,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "majorPieceThreat",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 90,
+            "at": 0,
+            "attack": 0.05,
+            "decay": 0.5,
+            "gain": 0.25,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                1.03,
+                0.8
+              ],
+              [
+                2,
+                0.2
+              ]
+            ],
+            "tilt": 0.3
+          },
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.05,
+            "decay": 0.3,
+            "gain": 0.04,
+            "filter": "bandpass",
+            "filterFreq": 250,
+            "q": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "pawns-diagonal-touch",
+      "name": "Diagonal tick-tock",
+      "description": "A pawn now touches an enemy pawn diagonally, so a capture is possible: a quick tick-tock across the ears.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 35,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "pawnsDiagonalTouch",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 520,
+            "at": 0,
+            "attack": 0.002,
+            "decay": 0.06,
+            "gain": 0.25,
+            "pan": -0.3,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                2.4,
+                0.3
+              ]
+            ],
+            "tilt": 1
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 620,
+            "at": 0.09,
+            "attack": 0.002,
+            "decay": 0.06,
+            "gain": 0.25,
+            "pan": 0.3,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                2.4,
+                0.3
+              ]
+            ],
+            "tilt": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "pawns-bump",
+      "name": "Wooden bump",
+      "description": "Two pawns bump head-on on the same file and block each other: one muted wooden clunk and a very short pause.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 33,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "pawnsBump",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.03,
+            "gain": 0.35,
+            "filter": "lowpass",
+            "filterFreq": 800,
+            "q": 0.7
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 240,
+            "freqEnd": 200,
+            "at": 0,
+            "attack": 0.002,
+            "decay": 0.07,
+            "gain": 1.05
+          }
+        ]
+      }
+    },
+    {
+      "id": "piece-handover",
+      "name": "Quick-fire double knock",
+      "description": "A piece is captured and another takes over the square: two very quick wooden knocks, high then low, and a short pause.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 30,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "captured",
+            "equals": true
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.015,
+            "gain": 0.1,
+            "filter": "bandpass",
+            "filterFreq": 3000,
+            "q": 2
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 880,
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.06,
+            "gain": 0.34,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                2.4,
+                0.4
+              ]
+            ],
+            "tilt": 1
+          },
+          {
+            "kind": "noise",
+            "at": 0.07,
+            "attack": 0.001,
+            "decay": 0.015,
+            "gain": 0.1,
+            "filter": "bandpass",
+            "filterFreq": 2200,
+            "q": 2
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 660,
+            "at": 0.07,
+            "attack": 0.001,
+            "decay": 0.07,
+            "gain": 0.34,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                2.4,
+                0.4
+              ]
+            ],
+            "tilt": 1
+          }
+        ]
+      },
+      "tension": 0.2,
+      "durationNote": "Pause length comes from the tension scale."
+    },
+    {
+      "id": "single-square-lateral",
+      "name": "Sideways felt step",
+      "description": "A one-square move along the rank: two soft felt taps that step from one ear to the other, in the direction the piece moved.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 20,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "rankDistance",
+            "equals": 0
+          },
+          {
+            "fact": "fileDistance",
+            "equals": 1
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "triangle",
+            "freq": 330,
+            "at": 0,
+            "attack": 0.003,
+            "decay": 0.08,
+            "gain": 0.26,
+            "pan": -0.45,
+            "panFollowsFile": true
+          },
+          {
+            "kind": "tone",
+            "wave": "triangle",
+            "freq": 330,
+            "at": 0.11,
+            "attack": 0.003,
+            "decay": 0.09,
+            "gain": 0.26,
+            "pan": 0.45,
+            "panFollowsFile": true
+          }
+        ]
+      },
+      "tension": 0.06,
+      "durationNote": "Pause length comes from the tension scale."
+    },
+    {
+      "id": "shifting-rank",
+      "name": "Soft glass glide",
+      "description": "A move that changes rank: a soft glassy glide that rises when the piece goes up the board, towards Black, and falls when it comes back down, towards White.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 10,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "rankDistance",
+            "min": 1
+          }
+        ]
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 520,
+            "freqEnd": 780,
+            "at": 0,
+            "attack": 0.03,
+            "decay": 0.32,
+            "gain": 0.48,
+            "partials": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0.2
+              ]
+            ],
+            "tilt": 0.5,
+            "followRank": true
+          }
+        ]
+      },
+      "tension": 0.08,
+      "durationNote": "Pause length comes from the tension scale."
+    },
+    {
+      "id": "ordinary-move",
+      "name": "Low felt thump",
+      "description": "Any other move, for example a rook or a castling king sliding several squares along the rank: one low felt thump, so no pause is ever plain silence.",
+      "kind": "sound",
+      "enabled": true,
+      "specificity": 0,
+      "trigger": {
+        "event": "move-gap"
+      },
+      "leadInMs": 0,
+      "durationMs": 0,
+      "sound": {
+        "layers": [
+          {
+            "kind": "noise",
+            "at": 0,
+            "attack": 0.001,
+            "decay": 0.04,
+            "gain": 0.24,
+            "filter": "lowpass",
+            "filterFreq": 400,
+            "q": 0.7
+          },
+          {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 160,
+            "freqEnd": 120,
+            "at": 0,
+            "attack": 0.004,
+            "decay": 0.18,
+            "gain": 0.9
+          }
+        ]
+      },
+      "tension": 0.05,
+      "durationNote": "Pause length comes from the tension scale."
+    },
+    {
+      "id": "opening-pawn-double-step",
+      "name": "No pause after White's opening pawn double step",
+      "description": "a white pawn's initial two-square move at the start of the game does NOT pause, while other moves do.",
+      "interpretation": "Literal reading: the exception applies only to White's first move of the game (ply 0) when that move is a pawn moving two squares from the second rank, such as e4 or d4. Every other move still pauses.",
+      "kind": "exception",
+      "effect": "no-pause",
+      "enabled": true,
+      "specificity": 1000,
+      "trigger": {
+        "event": "move-gap",
+        "all": [
+          {
+            "fact": "ply",
+            "equals": 0
+          },
+          {
+            "fact": "color",
+            "equals": "w"
+          },
+          {
+            "fact": "piece",
+            "equals": "p"
+          },
+          {
+            "fact": "pawnDoubleStep",
+            "equals": true
+          }
+        ]
+      },
+      "durationMs": 0
+    }
+  ],
+  "tension": {
+    "about": "Ahsan's calibration timings. Tension runs from 0 (calm) to 1 (as tense as it gets). The pause length is read off a straight-line curve through the floor, the anchors and the ceiling. Change an anchor's seconds or tension here and every gate that uses it follows. A gate whose id matches an anchor takes its tension from the anchor. Other move gates carry their own tension value.",
+    "floor": {
+      "tension": 0,
+      "seconds": 0.3
+    },
+    "ceiling": {
+      "tension": 1,
+      "seconds": 5
+    },
+    "anchors": [
+      {
+        "gate": "pawns-bump",
+        "tension": 0.03,
+        "seconds": 0.4,
+        "range": [
+          0.3,
+          0.5
+        ],
+        "ahsan": "0.3 to 0.5 seconds when two pawns bump into each other."
+      },
+      {
+        "gate": "pawns-diagonal-touch",
+        "tension": 0.15,
+        "seconds": 1.0,
+        "range": [
+          1.0,
+          1.0
+        ],
+        "ahsan": "1 second when a pawn is diagonally touching another pawn."
+      },
+      {
+        "gate": "overconfident-vs-panic",
+        "tension": 0.95,
+        "seconds": 4.5,
+        "range": [
+          4,
+          5
+        ],
+        "ahsan": "4 to 5 seconds when one player is overconfident about an easy win while the other panics or feels checkmate."
+      },
+      {
+        "gate": "mutual-deadly-attacks",
+        "tension": 0.95,
+        "seconds": 4.5,
+        "range": [
+          4,
+          5
+        ],
+        "ahsan": "4 to 5 seconds when both sides have equal but deadly attacks."
+      }
+    ],
+    "thresholds": {
+      "about": "Used to work out the tense facts. Stockfish is used when it has an evaluation; otherwise simple board heuristics.",
+      "bigAdvantageCp": 300,
+      "swingCp": 200,
+      "mateWithin": 5,
+      "levelCp": 80,
+      "kingZonePressure": 3,
+      "materialLead": 5
+    }
+  }
+}

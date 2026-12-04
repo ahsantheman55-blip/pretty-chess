@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pretty Chess</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c4536'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pretty Chess">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="page">
+    <div class="banner" aria-hidden="true"></div>
+    <h1>Pretty Chess</h1>
+    <p class="subtitle">With the Master Game Reader inside.</p>
+    <div class="brief-actions">
+      <button type="button" id="copy-brief">Copy whole brief</button>
+    </div>
+    <p id="copy-brief-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p class="intro">Choose a game, then tap Play. Daniel reads the moves. Stockfish speaks only for a big swing, a mate, or a move much worse than the one it wanted. Every pause has its own sound, and Wisdom plays the little book.</p>
+    <p id="voice-line">Voice: waiting for the device voice list.</p>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Loading the games.</p>
+
+    <div class="field">
+      <label for="game">Choose a game</label>
+      <select id="game"></select>
+    </div>
+
+    <section aria-labelledby="playback-heading">
+      <h2 id="playback-heading">Playback</h2>
+      <div class="buttons">
+        <button type="button" id="play">Play</button>
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="previous">Previous move</button>
+        <button type="button" id="next">Next move</button>
+        <button type="button" id="restart">Restart</button>
+      </div>
+      <p id="move-count">No game yet.</p>
+      <p id="current-move">Choose a game, then tap Play.</p>
+    </section>
+
+    <section aria-labelledby="focus-heading">
+      <h2 id="focus-heading">Follow one piece</h2>
+      <p>Choose a piece to follow through the game. Daniel says more about it, its drums are louder, and other moves are summed up briefly. Stockfish still looks at the whole board.</p>
+      <div class="field">
+        <label for="focus-piece">Piece to follow</label>
+        <select id="focus-piece">
+          <option value="">No piece. Normal reading.</option>
+        </select>
+      </div>
+      <div class="buttons">
+        <button type="button" id="focus-where">Where is my piece?</button>
+      </div>
+      <p id="focus-status" role="status" aria-live="polite" aria-atomic="true">No piece is being followed.</p>
+    </section>
+
+    <section aria-labelledby="speech-heading">
+      <h2 id="speech-heading">Speech</h2>
+      <div class="switch-pair">
+        <button type="button" id="voice-switch" class="toggle" role="switch" aria-checked="true">
+          Daniel voice
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <div class="scenic-control">
+          <button type="button" id="scenic-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="scenic-note">
+            Scenic commentary
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+          </button>
+          <p id="scenic-note" class="switch-note">Heard with Daniel, one remark at a time.</p>
+        </div>
+        <button type="button" id="loop-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="loop-note">
+          Endless loop
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="loop-note" class="switch-note">After this game ends, the next one starts. Pause stops the cycle.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="rate">Speech rate</label>
+          <span id="rate-readout" class="readout" aria-hidden="true">1.0</span>
+        </div>
+        <input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1" aria-valuetext="1.0 times">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="volume">Daniel volume</label>
+          <span id="volume-readout" class="readout" aria-hidden="true">100%</span>
+        </div>
+        <input id="volume" type="range" min="0" max="1" step="0.1" value="1" aria-valuetext="100 percent">
+      </div>
+      <div class="switch-pair">
+        <button type="button" id="hoard-switch" class="toggle" role="switch" aria-checked="true" aria-describedby="hoard-note">
+          Word hoard
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="hoard-note" class="switch-note">Daniel's themed remarks, serious and funny. A piece left hanging is checked with Stockfish first, so a sound sacrifice is not mocked.</p>
+      <div class="field">
+        <label for="hoard-style">Word hoard style</label>
+        <select id="hoard-style">
+          <option value="mixed">Serious and funny</option>
+          <option value="serious">Serious only</option>
+          <option value="funny">Funny only</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="gap">Pause between moves</label>
+          <span id="gap-readout" class="readout" aria-hidden="true">1.5</span>
+        </div>
+        <input id="gap" type="range" min="0.5" max="5" step="0.5" value="1.5" aria-valuetext="1.5 seconds">
+      </div>
+      <label class="check" for="say-number">
+        <input id="say-number" type="checkbox">
+        <span>Say the evaluation number</span>
+      </label>
+      <div class="field">
+        <div class="slider-head">
+          <label for="speed-limit">Speed limit</label>
+          <span id="speed-readout" class="readout" aria-hidden="true">2.0</span>
+        </div>
+        <input id="speed-limit" type="range" min="0.5" max="6" step="0.5" value="2" aria-valuetext="2.0 seconds">
+      </div>
+    </section>
+
+    <section aria-labelledby="sound-heading">
+      <h2 id="sound-heading">Sound</h2>
+      <div class="field">
+        <label for="sound-preset">Sound preset</label>
+        <select id="sound-preset" aria-describedby="preset-note">
+          <option value="mine">Back to my settings</option>
+          <option value="moonlit-cavern">Moonlit cavern</option>
+          <option value="electric-ants">Electric ants</option>
+          <option value="oracle-at-two-plies">Oracle at two plies</option>
+          <option value="thunder-tea-ceremony">Thunder tea ceremony</option>
+          <option value="kaleidoscope-corridor">Kaleidoscope corridor</option>
+          <option value="deep-well">Deep well, full strength</option>
+        </select>
+      </div>
+      <p id="preset-note" class="switch-note">A preset moves every sound slider and switch. You can then tweak any slider. Back to my settings puts yours back.</p>
+      <p id="preset-status" role="status" aria-live="polite" aria-atomic="true" class="switch-note"></p>
+      <div class="switch-pair">
+        <button type="button" id="drum-switch" class="toggle" role="switch" aria-checked="false">
+          Drum squares
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="military-switch" class="toggle" role="switch" aria-checked="false">
+          Military drums
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="drums-only-switch" class="toggle" role="switch" aria-checked="false">
+          Drums only (no spoken square)
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="tempo-switch" class="toggle" role="switch" aria-checked="false">
+          Tempo clocks
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="lost-auto-switch" class="toggle" role="switch" aria-checked="false">
+          Lost drum on big swings
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="piano-switch" class="toggle" role="switch" aria-checked="false">
+          Piano names the file
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="ring-switch" class="toggle" role="switch" aria-checked="true">
+          Metal ring on the file drum
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="tinkle-switch" class="toggle" role="switch" aria-checked="true">
+          Rank tinkle
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="gates-switch" class="toggle" role="switch" aria-checked="true">
+          Pause gates
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="equipment-switch" class="toggle" role="switch" aria-checked="false">
+          Commentator equipment sounds
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p class="switch-note">Drum squares: a rank drum, then the file drum or a piano note, then a tinkle that rises when a piece goes up the board and falls when it comes down. Pause gates give every pause between moves its own short sound, and its length follows how tense the moment is.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="sound-volume">Sound volume</label>
+          <span id="sound-volume-readout" class="readout" aria-hidden="true">100%</span>
+        </div>
+        <input id="sound-volume" type="range" min="0" max="1.5" step="0.1" value="1" aria-valuetext="100 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="file-gap">Gap between rank and file</label>
+          <span id="file-gap-readout" class="readout" aria-hidden="true">0.50</span>
+        </div>
+        <input id="file-gap" type="range" min="0.15" max="0.6" step="0.05" value="0.5" aria-valuetext="0.50 seconds">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="drum-size">Drum size</label>
+          <span id="drum-size-readout" class="readout" aria-hidden="true">medium</span>
+        </div>
+        <input id="drum-size" type="range" min="0" max="1" step="0.05" value="0.5" aria-valuetext="Drum size, medium" aria-describedby="drum-size-note">
+        <p id="drum-size-note" class="switch-note">Bigger is lower and longer.</p>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="drum-bass">Bass amount</label>
+          <span id="drum-bass-readout" class="readout" aria-hidden="true">a little</span>
+        </div>
+        <input id="drum-bass" type="range" min="0" max="1" step="0.05" value="0.35" aria-valuetext="Bass amount, a little">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="drum-volume">Drum volume</label>
+          <span id="drum-volume-readout" class="readout" aria-hidden="true">100%</span>
+        </div>
+        <input id="drum-volume" type="range" min="0" max="1.5" step="0.05" value="1" aria-valuetext="Drum volume, 100 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="drum-velocity">Velocity</label>
+          <span id="drum-velocity-readout" class="readout" aria-hidden="true">medium</span>
+        </div>
+        <input id="drum-velocity" type="range" min="0" max="1" step="0.05" value="0.55" aria-valuetext="Velocity, medium" aria-describedby="drum-velocity-note">
+        <p id="drum-velocity-note" class="switch-note">How hard the drum is struck. Harder is brighter, with a sharper start.</p>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tick-speed">Tick speed</label>
+          <span id="tick-speed-readout" class="readout" aria-hidden="true">fast</span>
+        </div>
+        <input id="tick-speed" type="range" min="0" max="1" step="0.05" value="0.7" aria-valuetext="Tick speed, fast">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tick-volume">Tick volume</label>
+          <span id="tick-volume-readout" class="readout" aria-hidden="true">45%</span>
+        </div>
+        <input id="tick-volume" type="range" min="0" max="1.5" step="0.05" value="0.45" aria-valuetext="Tick volume, 45 percent">
+      </div>
+      <p class="switch-note">Tempo clocks are fast, gentle wooden ticks. They hover towards the last move and duck under Daniel, rather than stopping.</p>
+      <div class="switch-pair">
+        <button type="button" id="great-clock-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="great-clock-note">
+          Great clock
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="great-clock-once-switch" class="toggle" role="switch" aria-checked="true">
+          Great clock once per shift
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="great-clock-note" class="switch-note">A slow, solemn toll only when the action itself shifts, never on every move. A quiet stretch can pass in silence, then one deep chime.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="great-clock-volume">Great clock volume</label>
+          <span id="great-clock-volume-readout" class="readout" aria-hidden="true">80%</span>
+        </div>
+        <input id="great-clock-volume" type="range" min="0" max="1.5" step="0.05" value="0.8" aria-valuetext="Great clock volume, 80 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="great-clock-sensitivity">Great clock sensitivity</label>
+          <span id="great-clock-sensitivity-readout" class="readout" aria-hidden="true">medium</span>
+        </div>
+        <input id="great-clock-sensitivity" type="range" min="0" max="1" step="0.05" value="0.5" aria-valuetext="Great clock sensitivity, medium">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="pause-scale">Pause length scale</label>
+          <span id="pause-scale-readout" class="readout" aria-hidden="true">1.0</span>
+        </div>
+        <input id="pause-scale" type="range" min="0.4" max="2.5" step="0.1" value="1" aria-valuetext="Pause length scale, 1.0 times">
+      </div>
+      <div class="buttons">
+        <button type="button" id="play-great-clock">Hear great clock</button>
+      </div>
+      <h3 id="nudge-heading">Intention nudges</h3>
+      <div class="switch-pair">
+        <button type="button" id="nudge-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="nudge-note">
+          Intention nudges
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="nudge-diagonals-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="nudge-diagonals-note">
+          Diagonal pulse plus glide
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="nudge-clamp-switch" class="toggle" role="switch" aria-checked="true">
+          Band clamp
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="nudge-note" class="switch-note">Short pulses and glides for the squares a piece can legally reach. After a move they play once Daniel, the destination drums and the rank tinkle have finished, and they wait for the great clock and the pause chime. They also play when you choose a piece to follow, or when you ask Where is my piece? Off by default.</p>
+      <p id="nudge-diagonals-note" class="switch-note">A suggestion still to be decided: a bishop or queen diagonal is a vertical pulse and a short sideways glide together. When this is off, a diagonal is pulses only.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-centre-interval">Centre-line interval</label>
+          <span id="nudge-centre-interval-readout" class="readout" aria-hidden="true">2.0 semitones</span>
+        </div>
+        <input id="nudge-centre-interval" type="range" min="0" max="5" step="0.5" value="2" aria-valuetext="Centre-line interval, 2.0 semitones" aria-describedby="nudge-centre-note">
+        <p id="nudge-centre-note" class="switch-note">Ranks 5 to 8 sit this many semitones higher than ranks 1 to 4, and a little brighter.</p>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-centre-timbre">Centre-line timbre</label>
+          <span id="nudge-centre-timbre-readout" class="readout" aria-hidden="true">40%</span>
+        </div>
+        <input id="nudge-centre-timbre" type="range" min="0" max="1" step="0.05" value="0.4" aria-valuetext="Centre-line timbre, 40 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-glide-centre">Glide centre</label>
+          <span id="nudge-glide-centre-readout" class="readout" aria-hidden="true">700 Hz</span>
+        </div>
+        <input id="nudge-glide-centre" type="range" min="600" max="850" step="10" value="700" aria-valuetext="Glide centre, 700 hertz">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-glide-depth">Glide depth</label>
+          <span id="nudge-glide-depth-readout" class="readout" aria-hidden="true">2.0 semitones</span>
+        </div>
+        <input id="nudge-glide-depth" type="range" min="0.5" max="5" step="0.5" value="2" aria-valuetext="Glide depth, 2.0 semitones">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-glide-time">Glide time</label>
+          <span id="nudge-glide-time-readout" class="readout" aria-hidden="true">90 ms</span>
+        </div>
+        <input id="nudge-glide-time" type="range" min="40" max="200" step="10" value="90" aria-valuetext="Glide time, 90 milliseconds">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-pan-width">Headphone pan width</label>
+          <span id="nudge-pan-width-readout" class="readout" aria-hidden="true">30%</span>
+        </div>
+        <input id="nudge-pan-width" type="range" min="0" max="1" step="0.05" value="0.3" aria-valuetext="Headphone pan width, 30 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-pulse-centre">Pulse centre</label>
+          <span id="nudge-pulse-centre-readout" class="readout" aria-hidden="true">2200 Hz</span>
+        </div>
+        <input id="nudge-pulse-centre" type="range" min="2050" max="2350" step="10" value="2200" aria-valuetext="Pulse centre, 2200 hertz">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-pulse-length">Pulse length</label>
+          <span id="nudge-pulse-length-readout" class="readout" aria-hidden="true">40 ms</span>
+        </div>
+        <input id="nudge-pulse-length" type="range" min="20" max="80" step="5" value="40" aria-valuetext="Pulse length, 40 milliseconds">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-pulse-gap">Gap between pulses</label>
+          <span id="nudge-pulse-gap-readout" class="readout" aria-hidden="true">70 ms</span>
+        </div>
+        <input id="nudge-pulse-gap" type="range" min="40" max="150" step="5" value="70" aria-valuetext="Gap between pulses, 70 milliseconds">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-chirp">Upward chirp</label>
+          <span id="nudge-chirp-readout" class="readout" aria-hidden="true">50 cents</span>
+        </div>
+        <input id="nudge-chirp" type="range" min="0" max="150" step="10" value="50" aria-valuetext="Upward chirp, 50 cents">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-pitch-step">Pitch step per square</label>
+          <span id="nudge-pitch-step-readout" class="readout" aria-hidden="true">25 cents</span>
+        </div>
+        <input id="nudge-pitch-step" type="range" min="0" max="100" step="5" value="25" aria-valuetext="Pitch step per square, 25 cents">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-drop">Loudness drop per pulse</label>
+          <span id="nudge-drop-readout" class="readout" aria-hidden="true">2.0 dB</span>
+        </div>
+        <input id="nudge-drop" type="range" min="0" max="4" step="0.5" value="2" aria-valuetext="Loudness drop per pulse, 2.0 decibels">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-cap">Pulse count cap</label>
+          <span id="nudge-cap-readout" class="readout" aria-hidden="true">7</span>
+        </div>
+        <input id="nudge-cap" type="range" min="3" max="7" step="1" value="7" aria-valuetext="Pulse count cap, 7">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-join-gap">Join gap after a knight's pulses</label>
+          <span id="nudge-join-gap-readout" class="readout" aria-hidden="true">60 ms</span>
+        </div>
+        <input id="nudge-join-gap" type="range" min="20" max="120" step="10" value="60" aria-valuetext="Join gap after a knight's pulses, 60 milliseconds">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="nudge-volume">Nudge volume</label>
+          <span id="nudge-volume-readout" class="readout" aria-hidden="true">70%</span>
+        </div>
+        <input id="nudge-volume" type="range" min="0" max="1.5" step="0.05" value="0.7" aria-valuetext="Nudge volume, 70 percent">
+      </div>
+      <div class="buttons">
+        <button type="button" id="play-nudge">Hear intention nudge</button>
+      </div>
+      <div class="buttons">
+        <button type="button" id="where">Where am I?</button>
+        <button type="button" id="drum-practice">Drum practice</button>
+        <button type="button" id="military-practice">Military drum practice</button>
+      </div>
+      <div class="field">
+        <label for="practice-square">Drum practice square</label>
+        <select id="practice-square"></select>
+      </div>
+      <div class="field">
+        <label for="practice-pattern">Military pattern</label>
+        <select id="practice-pattern">
+          <option value="paradiddle">Quiet developing move</option>
+          <option value="flam">Aggressive advance</option>
+          <option value="roll">Capture</option>
+          <option value="press">Check</option>
+          <option value="march">Castling</option>
+          <option value="ruff">Promotion</option>
+          <option value="cadence">Checkmate</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gate-practice">Pause gate to hear</label>
+        <select id="gate-practice"></select>
+      </div>
+      <div class="buttons">
+        <button type="button" id="play-gate">Hear pause gate</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="wisdom-heading">
+      <h2 id="wisdom-heading">Wisdom</h2>
+      <p>The little book: 315 short sayings, fables and plain-language knowledge, read by Daniel in shuffled order. Nothing repeats until the whole list has been read. Between two readings, a soft wooden chime marks the next thought.</p>
+      <div class="buttons">
+        <button type="button" id="play-wisdom">Play wisdom</button>
+        <button type="button" id="stop-wisdom">Stop wisdom</button>
+      </div>
+      <div class="field">
+        <label for="wisdom-mood">Wisdom mood</label>
+        <select id="wisdom-mood">
+          <option value="all">All moods</option>
+          <option value="calm">Calm</option>
+          <option value="curious">Curious</option>
+          <option value="wry">Wry</option>
+          <option value="stirring">Stirring</option>
+        </select>
+      </div>
+      <div class="switch-pair">
+        <button type="button" id="wisdom-quiet-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="wisdom-quiet-note">
+          Wisdom in quiet positions
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="wisdom-quiet-note" class="switch-note">During a game, at most one reading every twelve half-moves, and only when nothing has been captured, nobody is in check and the game is roughly level.</p>
+      <p id="wisdom-now">Wisdom is not playing.</p>
+    </section>
+
+    <section aria-labelledby="serious-heading">
+      <h2 id="serious-heading">Serious quotes</h2>
+      <p>A curated library of serious passages from public-domain books, the serious counterpart to the joke book. Daniel can read one at random, or one chosen to match what Stockfish sees in the position, such as a blunder, a sacrifice, a turning point or a quiet manoeuvre. Each quote is read once before any is read again.</p>
+      <div class="switch-pair">
+        <button type="button" id="serious-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="serious-note">
+          Serious quotes
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="serious-attribution-switch" class="toggle" role="switch" aria-checked="true">
+          Say who wrote the quote
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <div class="field">
+        <label for="serious-mode">Serious quotes mode</label>
+        <select id="serious-mode" aria-describedby="serious-note">
+          <option value="engine">Engine-triggered</option>
+          <option value="random">Random</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="serious-frequency">Serious quote frequency</label>
+          <span id="serious-frequency-readout" class="readout" aria-hidden="true">6 of 10</span>
+        </div>
+        <input id="serious-frequency" type="range" min="1" max="10" step="1" value="6" aria-valuetext="Serious quote frequency, 6 of 10, sometimes" aria-describedby="serious-note">
+      </div>
+      <div class="buttons">
+        <button type="button" id="serious-hear">Hear a serious quote</button>
+      </div>
+      <div class="switch-pair">
+        <button type="button" id="jokes-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="joke-mix-note">
+          Jokes from the joke book
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+        <button type="button" id="serious-full-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="serious-full-note">
+          Use the full serious quotes library
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="joke-ratio">Serious quotes per joke</label>
+          <span id="joke-ratio-readout" class="readout" aria-hidden="true">4</span>
+        </div>
+        <input id="joke-ratio" type="range" min="3" max="6" step="1" value="4" aria-valuetext="Serious quotes per joke, 4" aria-describedby="joke-mix-note">
+      </div>
+      <p id="joke-mix-note" class="switch-note">When jokes are on, and serious quotes are on, Daniel reads 3 to 6 serious quotes, then 1 joke from the joke book, and repeats. The jokes follow the serious quote frequency and wait for the same pauses.</p>
+      <p id="serious-full-note" class="switch-note">Off: the 1,200-quote starter set, stored on the device for offline use. On: all 29,735 quotes, loaded in 21 parts of about 235 to 2,240 quotes, one part at a time in the background, after you switch it on. Parts that have loaded are kept for offline use.</p>
+      <p id="serious-library-status" role="status" aria-live="polite" aria-atomic="true">Serious quotes library: starter set of 1,200 quotes.</p>
+      <p id="serious-note" class="switch-note">Quotes are read after Daniel has finished the move and any commentary, in the pause before the next move, so they never talk over him. In engine-triggered mode the quote matches the position. In random mode it comes from the whole library. Both alternates between the two.</p>
+      <p id="serious-now" role="status" aria-live="polite" aria-atomic="true">No serious quote read yet.</p>
+    </section>
+
+    <section aria-labelledby="hint-heading">
+      <h2 id="hint-heading">Hints</h2>
+      <p>Each tap of Hint gives a little more: first a sound on the square, then its name, then what the square says, then the region. The move itself only comes from Tell me the move. A hint pauses the game.</p>
+      <div class="buttons">
+        <button type="button" id="hint">Hint</button>
+        <button type="button" id="tell-move">Tell me the move</button>
+      </div>
+      <p id="hint-status" role="status" aria-live="polite" aria-atomic="true">No hint yet.</p>
+    </section>
+
+    <section aria-labelledby="weave-heading">
+      <h2 id="weave-heading">Master games</h2>
+      <div class="field">
+        <label for="weave-ply">Weave from ply</label>
+        <input id="weave-ply" type="number" min="0" max="40" step="1" value="8">
+      </div>
+      <div class="field">
+        <label for="weave-min">Minimum master plies</label>
+        <input id="weave-min" type="number" min="1" max="80" step="1" value="6">
+      </div>
+    </section>
+
+    <section aria-labelledby="engine-heading">
+      <h2 id="engine-heading">Engine note</h2>
+      <div class="field">
+        <div class="slider-head">
+          <label for="engine-depth">Engine search depth</label>
+          <span id="engine-depth-readout" class="readout" aria-hidden="true">Full strength</span>
+        </div>
+        <input id="engine-depth" type="range" min="2" max="21" step="1" value="21" aria-valuetext="Full strength, no ply limit" aria-describedby="engine-depth-note">
+        <p id="engine-depth-note" class="switch-note">From 2 plies, which is one move, up to full strength. This is used for commentary, hints, the word hoard check and the great clock.</p>
+      </div>
+      <p id="engine-note" data-eval-state="pending">Waiting for Stockfish.</p>
+    </section>
+
+    <section aria-labelledby="library-heading">
+      <h2 id="library-heading">Your games library</h2>
+      <p>Import chess games in PGN, the usual format for chess game files. A file can hold one game or thousands. The games are kept on this device and work with no internet.</p>
+      <div class="field">
+        <label for="pgn-file">Import a PGN file</label>
+        <input id="pgn-file" type="file" accept=".pgn,.txt,text/plain,application/x-chess-pgn,application/vnd.chess-pgn">
+      </div>
+      <div class="field">
+        <label for="pgn-text">Or paste PGN text</label>
+        <textarea id="pgn-text" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      </div>
+      <div class="buttons">
+        <button type="button" id="pgn-import">Import pasted games</button>
+      </div>
+      <p id="library-status" role="status" aria-live="polite" aria-atomic="true">Checking the library.</p>
+      <div id="import-problems"></div>
+      <div class="field">
+        <label for="library-search">Search your games</label>
+        <input id="library-search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div class="field">
+        <label for="library-field">Search in</label>
+        <select id="library-field">
+          <option value="all">Everything</option>
+          <option value="players">Players</option>
+          <option value="event">Event, place and date</option>
+          <option value="tags">All tags</option>
+        </select>
+      </div>
+      <div class="buttons">
+        <button type="button" id="library-go">Search</button>
+        <button type="button" id="library-more" hidden>Show more games</button>
+      </div>
+      <h3 id="library-results-heading">Games found</h3>
+      <ul id="library-results" class="library-list" aria-labelledby="library-results-heading"></ul>
+      <div class="buttons">
+        <button type="button" id="library-clear">Delete all imported games</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Notes: tactile chess visualiser</h2>
+      <p>Design notes only. Nothing here is built. This is Ahsan Ali's concept for a board that moves.</p>
+      <details>
+        <summary>Read the tactile chess visualiser notes</summary>
+        <h3>The vision</h3>
+        <p>Most accessibility tech for games uses haptics, a buzz on the skin. This board goes further. The board itself moves. Each square is a small wooden block on its own motor, so the whole position can be felt as a living surface under the hands. The goal is a product a blind chess player could one day buy, set on a table and play on, at home or at a club, with sighted or blind opponents.</p>
+        <h3>Core mechanism</h3>
+        <ul>
+          <li>64 wooden square blocks, each on its own small motor or actuator.</li>
+          <li>Each block can rise and fall slightly, vibrate, knock and shuffle, alone or with its neighbours.</li>
+          <li>Pieces sit on the blocks, so when a block moves, the piece moves with it.</li>
+          <li>A controller turns chess events into movement: attacks, defences, captures, checks and quiet moves.</li>
+          <li>The board follows a live game, or plays back a stored or invented game, for example from the Master Game Reader.</li>
+          <li>When the board is calm the blocks are almost still.</li>
+        </ul>
+        <h3>Sensory language</h3>
+        <ul>
+          <li>Quiet board: the blocks barely shuffle or knock.</li>
+          <li>Quiet move: one gentle lift and settle under the moving piece.</li>
+          <li>Slow attack: a slow surge rolling from the attacker towards its target.</li>
+          <li>Sharp attack or threat: a faster, firmer surge ending in a small knock under the target.</li>
+          <li>Defence: the defending block rises to meet the line of attack and holds steady.</li>
+          <li>Capture: a short, decisive drop and knock where the captured piece stood.</li>
+          <li>Check: the king's block trembles until the check is dealt with.</li>
+          <li>Castling: two blocks shuffle together.</li>
+          <li>End of game: a final wave across the whole board, then stillness.</li>
+        </ul>
+        <h3>Piece personalities</h3>
+        <ul>
+          <li>Different textures for each piece type, ridged, smooth, dimpled or grooved.</li>
+          <li>Knights far ahead of their army sway in the wind, a slow side-to-side rock.</li>
+          <li>Pawns move in small, steady steps. Rooks and the queen move in firm, straight surges. The king moves with a small, careful lift.</li>
+        </ul>
+        <h3>Accessibility goals</h3>
+        <ul>
+          <li>Usable entirely without sight, from setting up to finishing a game.</li>
+          <li>The whole position can be read by touch at any moment.</li>
+          <li>Movement patterns are learnable and consistent.</li>
+          <li>Works alongside Daniel and the drum squares, but never depends on them.</li>
+          <li>Adjustable intensity. Pieces stay secure. Sighted and blind players can share the board.</li>
+        </ul>
+        <h3>Materials and cost</h3>
+        <p>Rough considerations only, with no prices researched: wooden or wood-finish 3D-printed blocks, printed housings, 64 small motors as the main cost and challenge, a low frame, textured piece tops, and perhaps a cheaper first version with vibration under each square instead of rise and fall.</p>
+        <h3>Open questions</h3>
+        <p>Power and battery life, motor noise, weight and portability, keeping 64 blocks level and in sync, how fast blocks can move without tiring the hands, how the board detects a move, durability, and whether a shop version can be affordable.</p>
+      </details>
+    </section>
+
+    <p class="footer">Drums stay off until you turn them on. The engine is single-threaded, so it runs in Safari without any special setup. If the screen locks, iOS may pause the sound.</p>
+  </main>
+  <noscript><p>Pretty Chess needs JavaScript to read the games.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

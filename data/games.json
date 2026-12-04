@@ -1,0 +1,152 @@
+[
+  {
+    "id": "immortal-1851",
+    "label": "The Immortal Game, 1851. Anderssen against Kieseritzky",
+    "title": "The Immortal Game",
+    "white": "Adolf Anderssen",
+    "black": "Lionel Kieseritzky",
+    "where": "London, 1851",
+    "result": "1-0",
+    "pgn": "[Event \"The Immortal Game\"]\n[Site \"London\"]\n[Date \"1851.??.??\"]\n[Round \"?\"]\n[White \"Adolf Anderssen\"]\n[Black \"Lionel Kieseritzky\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5\n8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6 13. h5 Qg5 14. Qf3 Ng8\n15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6\n21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0"
+  },
+  {
+    "id": "evergreen-1852",
+    "label": "The Evergreen Game, 1852. Anderssen against Dufresne",
+    "title": "The Evergreen Game",
+    "white": "Adolf Anderssen",
+    "black": "Jean Dufresne",
+    "where": "Berlin, 1852",
+    "result": "1-0",
+    "pgn": "[Event \"The Evergreen Game\"]\n[Site \"Berlin\"]\n[Date \"1852.??.??\"]\n[Round \"?\"]\n[White \"Adolf Anderssen\"]\n[Black \"Jean Dufresne\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O d3\n8. Qb3 Qf6 9. e5 Qg6 10. Re1 Nge7 11. Ba3 b5 12. Qxb5 Rb8 13. Qa4 Bb6\n14. Nbd2 Bb7 15. Ne4 Qf5 16. Bxd3 Qh5 17. Nf6+ gxf6 18. exf6 Rg8 19. Rad1 Qxf3\n20. Rxe7+ Nxe7 21. Qxd7+ Kxd7 22. Bf5+ Ke8 23. Bd7+ Kf8 24. Bxe7# 1-0"
+  },
+  {
+    "id": "opera-1858",
+    "label": "The Opera Game, 1858. Morphy against the Duke and the Count",
+    "title": "The Opera Game",
+    "white": "Paul Morphy",
+    "black": "the Duke of Brunswick and Count Isouard",
+    "where": "Paris, 1858",
+    "result": "1-0",
+    "pgn": "[Event \"The Opera Game\"]\n[Site \"Paris\"]\n[Date \"1858.??.??\"]\n[Round \"?\"]\n[White \"Paul Morphy\"]\n[Black \"Duke of Brunswick and Count Isouard\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7\n8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7\n14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0"
+  },
+  {
+    "id": "lasker-bauer-1889",
+    "label": "Lasker against Bauer, 1889. The double bishop sacrifice",
+    "title": "Lasker against Bauer",
+    "white": "Emanuel Lasker",
+    "black": "Johann Bauer",
+    "where": "Amsterdam, 1889",
+    "result": "1-0",
+    "pgn": "[Event \"Amsterdam\"]\n[Site \"Amsterdam\"]\n[Date \"1889.??.??\"]\n[Round \"?\"]\n[White \"Emanuel Lasker\"]\n[Black \"Johann Bauer\"]\n[Result \"1-0\"]\n\n1. f4 d5 2. e3 Nf6 3. b3 e6 4. Bb2 Be7 5. Bd3 b6 6. Nf3 Bb7 7. Nc3 Nbd7\n8. O-O O-O 9. Ne2 c5 10. Ng3 Qc7 11. Ne5 Nxe5 12. Bxe5 Qc6 13. Qe2 a6\n14. Nh5 Nxh5 15. Bxh7+ Kxh7 16. Qxh5+ Kg8 17. Bxg7 Kxg7 18. Qg4+ Kh7 19. Rf3 e5\n20. Rh3+ Qh6 21. Rxh6+ Kxh6 22. Qd7 Bf6 23. Qxb7 Kg7 24. Rf1 Rab8 25. Qd7 Rfd8\n26. Qg4+ Kf8 27. fxe5 Bg7 28. e6 Rb7 29. Qg6 f6 30. Rxf6+ Bxf6 31. Qxf6+ Ke8\n32. Qh8+ Ke7 33. Qg7+ Kxe6 34. Qxb7 Rd6 35. Qxa6 d4 36. exd4 cxd4 37. h4 d3\n38. Qxd3 1-0"
+  },
+  {
+    "id": "steinitz-bardeleben-1895",
+    "label": "Steinitz against von Bardeleben, Hastings 1895",
+    "title": "Steinitz against von Bardeleben",
+    "white": "Wilhelm Steinitz",
+    "black": "Curt von Bardeleben",
+    "where": "Hastings, 1895",
+    "result": "1-0",
+    "pgn": "[Event \"Hastings\"]\n[Site \"Hastings\"]\n[Date \"1895.??.??\"]\n[Round \"?\"]\n[White \"Wilhelm Steinitz\"]\n[Black \"Curt von Bardeleben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 d5\n8. exd5 Nxd5 9. O-O Be6 10. Bg5 Be7 11. Bxd5 Bxd5 12. Nxd5 Qxd5 13. Bxe7 Nxe7\n14. Re1 f6 15. Qe2 Qd7 16. Rac1 c6 17. d5 cxd5 18. Nd4 Kf7 19. Ne6 Rhc8\n20. Qg4 g6 21. Ng5+ Ke8 22. Rxe7+ Kf8 23. Rf7+ Kg8 24. Rg7+ Kh8 25. Rxh7+ 1-0"
+  },
+  {
+    "id": "rotlewi-rubinstein-1907",
+    "label": "Rotlewi against Rubinstein, Lodz 1907",
+    "title": "Rotlewi against Rubinstein",
+    "white": "Gersz Rotlewi",
+    "black": "Akiba Rubinstein",
+    "where": "Lodz, 1907",
+    "result": "0-1",
+    "pgn": "[Event \"Lodz\"]\n[Site \"Lodz\"]\n[Date \"1907.12.26\"]\n[Round \"?\"]\n[White \"Gersz Rotlewi\"]\n[Black \"Akiba Rubinstein\"]\n[Result \"0-1\"]\n\n1. d4 d5 2. Nf3 e6 3. e3 c5 4. c4 Nc6 5. Nc3 Nf6 6. dxc5 Bxc5 7. a3 a6\n8. b4 Bd6 9. Bb2 O-O 10. Qd2 Qe7 11. Bd3 dxc4 12. Bxc4 b5 13. Bd3 Rd8\n14. Qe2 Bb7 15. O-O Ne5 16. Nxe5 Bxe5 17. f4 Bc7 18. e4 Rac8 19. e5 Bb6+\n20. Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 23. gxh4 Rd2 24. Qxd2 Bxe4+ 25. Qg2 Rh3 0-1"
+  },
+  {
+    "id": "levitsky-marshall-1912",
+    "label": "Levitsky against Marshall, Breslau 1912. The gold coins game",
+    "title": "The gold coins game",
+    "white": "Stepan Levitsky",
+    "black": "Frank Marshall",
+    "where": "Breslau, 1912",
+    "result": "0-1",
+    "pgn": "[Event \"Breslau\"]\n[Site \"Breslau\"]\n[Date \"1912.07.20\"]\n[Round \"?\"]\n[White \"Stepan Levitsky\"]\n[Black \"Frank Marshall\"]\n[Result \"0-1\"]\n\n1. e4 e6 2. d4 d5 3. Nc3 c5 4. Nf3 Nc6 5. exd5 exd5 6. Be2 Nf6 7. O-O Be7\n8. Bg5 O-O 9. dxc5 Be6 10. Nd4 Bxc5 11. Nxe6 fxe6 12. Bg4 Qd6 13. Bh3 Rae8\n14. Qd2 Bb4 15. Bxf6 Rxf6 16. Rad1 Qc5 17. Qe2 Bxc3 18. bxc3 Qxc3 19. Rxd5 Nd4\n20. Qh5 Ref8 21. Re5 Rh6 22. Qg5 Rxh3 23. Rc5 Qg3 0-1"
+  },
+  {
+    "id": "capablanca-marshall-1918",
+    "label": "Capablanca against Marshall, New York 1918",
+    "title": "Capablanca against Marshall",
+    "white": "Jose Raul Capablanca",
+    "black": "Frank Marshall",
+    "where": "New York, 1918",
+    "result": "1-0",
+    "pgn": "[Event \"New York\"]\n[Site \"New York\"]\n[Date \"1918.??.??\"]\n[Round \"?\"]\n[White \"Jose Raul Capablanca\"]\n[Black \"Frank Marshall\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 O-O\n8. c3 d5 9. exd5 Nxd5 10. Nxe5 Nxe5 11. Rxe5 Nf6 12. Re1 Bd6 13. h3 Ng4\n14. Qf3 Qh4 15. d4 Nxf2 16. Re2 Bg4 17. hxg4 Bh2+ 18. Kf1 Bg3 19. Rxf2 Qh1+\n20. Ke2 Bxf2 21. Bd2 Bh4 22. Qh3 Rae8+ 23. Kd3 Qf1+ 24. Kc2 Bf2 25. Qf3 Qg1\n26. Bd5 c5 27. dxc5 Bxc5 28. b4 Bd6 29. a4 a5 30. axb5 axb4 31. Ra6 bxc3\n32. Nxc3 Bb4 33. b6 Bxc3 34. Bxc3 h6 35. b7 Re3 36. Bxf7+ 1-0"
+  },
+  {
+    "id": "reti-alekhine-1925",
+    "label": "Reti against Alekhine, Baden-Baden 1925",
+    "title": "Reti against Alekhine",
+    "white": "Richard Reti",
+    "black": "Alexander Alekhine",
+    "where": "Baden-Baden, 1925",
+    "result": "0-1",
+    "pgn": "[Event \"Baden-Baden\"]\n[Site \"Baden-Baden\"]\n[Date \"1925.??.??\"]\n[Round \"?\"]\n[White \"Richard Reti\"]\n[Black \"Alexander Alekhine\"]\n[Result \"0-1\"]\n\n1. g3 e5 2. Nf3 e4 3. Nd4 d5 4. d3 exd3 5. Qxd3 Nf6 6. Bg2 Bb4+ 7. Bd2 Bxd2+\n8. Nxd2 O-O 9. c4 Na6 10. cxd5 Nb4 11. Qc4 Nbxd5 12. N2b3 c6 13. O-O Re8\n14. Rfd1 Bg4 15. Rd2 Qc8 16. Nc5 Bh3 17. Bf3 Bg4 18. Bg2 Bh3 19. Bf3 Bg4\n20. Bh1 h5 21. b4 a6 22. Rc1 h4 23. a4 hxg3 24. hxg3 Qc7 25. b5 axb5\n26. axb5 Re3 27. Nf3 cxb5 28. Qxb5 Nc3 29. Qxb7 Qxb7 30. Nxb7 Nxe2+ 31. Kh2 Ne4\n32. Rc4 Nxf2 33. Bg2 Be6 34. Rcc2 Ng4+ 35. Kh3 Ne5+ 36. Kh2 Rxf3 37. Rxe2 Ng4+\n38. Kh3 Ne3+ 39. Kh2 Nxc2 40. Bxf3 Nd4 41. Rf2 Nxf3+ 42. Rxf3 Bd5 0-1"
+  },
+  {
+    "id": "century-1956",
+    "label": "The Game of the Century, 1956. Byrne against Fischer",
+    "title": "The Game of the Century",
+    "white": "Donald Byrne",
+    "black": "Bobby Fischer",
+    "where": "New York, 1956",
+    "result": "0-1",
+    "pgn": "[Event \"The Game of the Century\"]\n[Site \"New York\"]\n[Date \"1956.10.17\"]\n[Round \"8\"]\n[White \"Donald Byrne\"]\n[Black \"Bobby Fischer\"]\n[Result \"0-1\"]\n\n1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 dxc4 7. Qxc4 c6\n8. e4 Nbd7 9. Rd1 Nb6 10. Qc5 Bg4 11. Bg5 Na4 12. Qa3 Nxc3 13. bxc3 Nxe4\n14. Bxe7 Qb6 15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Bxb6 Bxc4+ 19. Kg1 Ne2+\n20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxb6 Nxd1\n26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4\n32. Qb8 b5 33. h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+\n38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Rc2# 0-1"
+  },
+  {
+    "id": "tal-botvinnik-1960-6",
+    "label": "Botvinnik against Tal, 1960, game 6",
+    "title": "Botvinnik against Tal, game 6",
+    "white": "Mikhail Botvinnik",
+    "black": "Mikhail Tal",
+    "where": "Moscow, 1960",
+    "result": "0-1",
+    "pgn": "[Event \"World Championship\"]\n[Site \"Moscow\"]\n[Date \"1960.??.??\"]\n[Round \"6\"]\n[White \"Mikhail Botvinnik\"]\n[Black \"Mikhail Tal\"]\n[Result \"0-1\"]\n\n1. c4 Nf6 2. Nf3 g6 3. g3 Bg7 4. Bg2 O-O 5. d4 d6 6. Nc3 Nbd7 7. O-O e5\n8. e4 c6 9. h3 Qb6 10. d5 cxd5 11. cxd5 Nc5 12. Ne1 Bd7 13. Nd3 Nxd3\n14. Qxd3 Rfc8 15. Rb1 Nh5 16. Be3 Qb4 17. Qe2 Rc4 18. Rfc1 Rac8 19. Kh2 f5\n20. exf5 Bxf5 21. Ra1 Nf4 22. gxf4 exf4 23. Bd2 Qxb2 24. Rab1 f3 25. Rxb2 fxe2\n26. Rb3 Rd4 27. Be1 Be5+ 28. Kg1 Bf4 29. Nxe2 Rxc1 30. Nxd4 Rxe1+ 31. Bf1 Be4\n32. Ne2 Be5 33. f4 Bf6 34. Rxb7 Bxd5 35. Rc7 Bxa2 36. Rxa7 Bc4 37. Ra8+ Kf7\n38. Ra7+ Ke6 39. Ra3 d5 40. Kf2 Bh4+ 41. Kg2 Kd6 42. Ng3 Bxg3 43. Bxc4 dxc4\n44. Kxg3 Kd5 45. Ra7 c3 46. Rc7 Kd4 0-1"
+  },
+  {
+    "id": "fischer-spassky-1972-6",
+    "label": "Fischer against Spassky, 1972, game 6",
+    "title": "Fischer against Spassky, game 6",
+    "white": "Bobby Fischer",
+    "black": "Boris Spassky",
+    "where": "Reykjavik, 1972",
+    "result": "1-0",
+    "pgn": "[Event \"World Championship\"]\n[Site \"Reykjavik\"]\n[Date \"1972.07.23\"]\n[Round \"6\"]\n[White \"Bobby Fischer\"]\n[Black \"Boris Spassky\"]\n[Result \"1-0\"]\n\n1. c4 e6 2. Nf3 d5 3. d4 Nf6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6\n8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1 Be6 12. Qa4 c5 13. Qa3 Rc8\n14. Bb5 a6 15. dxc5 bxc5 16. O-O Ra7 17. Be2 Nd7 18. Nd4 Qf8 19. Nxe6 fxe6\n20. e4 d4 21. f4 Qe7 22. e5 Rb8 23. Bc4 Kh8 24. Qh3 Nf8 25. b3 a5 26. f5 exf5\n27. Rxf5 Nh7 28. Rcf1 Qd8 29. Qg3 Re7 30. h4 Rbb7 31. e6 Rbc7 32. Qe5 Qe8\n33. a4 Qd8 34. R1f2 Qe8 35. R2f3 Qd8 36. Bd3 Qe8 37. Qe4 Nf6 38. Rxf6 gxf6\n39. Rxf6 Kg8 40. Bc4 Kh8 41. Qf4 1-0"
+  },
+  {
+    "id": "karpov-kasparov-1985-16",
+    "label": "Karpov against Kasparov, 1985, game 16",
+    "title": "Karpov against Kasparov, game 16",
+    "white": "Anatoly Karpov",
+    "black": "Garry Kasparov",
+    "where": "Moscow, 1985",
+    "result": "0-1",
+    "pgn": "[Event \"World Championship\"]\n[Site \"Moscow\"]\n[Date \"1985.??.??\"]\n[Round \"16\"]\n[White \"Anatoly Karpov\"]\n[Black \"Garry Kasparov\"]\n[Result \"0-1\"]\n\n1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nb5 d6 6. c4 Nf6 7. N1c3 a6\n8. Na3 d5 9. cxd5 exd5 10. exd5 Nb4 11. Be2 Bc5 12. O-O O-O 13. Bf3 Bf5\n14. Bg5 Re8 15. Qd2 b5 16. Rad1 Nd3 17. Nab1 h6 18. Bh4 b4 19. Na4 Bd6\n20. Bg3 Rc8 21. b3 g5 22. Bxd6 Qxd6 23. g3 Nd7 24. Bg2 Qf6 25. a3 a5\n26. axb4 axb4 27. Qa2 Bg6 28. d6 g4 29. Qd2 Kg7 30. f3 Qxd6 31. fxg4 Qd4+\n32. Kh1 Nf6 33. Rf4 Ne4 34. Qxd3 Nf2+ 35. Rxf2 Bxd3 36. Rfd2 Qe3 37. Rxd3 Rc1\n38. Nb2 Qf2 39. Nd2 Rxd1+ 40. Nxd1 Re1+ 0-1"
+  },
+  {
+    "id": "deep-blue-kasparov-1997-6",
+    "label": "Deep Blue against Kasparov, 1997, game 6",
+    "title": "Deep Blue against Kasparov, game 6",
+    "white": "Deep Blue",
+    "black": "Garry Kasparov",
+    "where": "New York, 1997",
+    "result": "1-0",
+    "pgn": "[Event \"Deep Blue vs Kasparov\"]\n[Site \"New York\"]\n[Date \"1997.05.11\"]\n[Round \"6\"]\n[White \"Deep Blue\"]\n[Black \"Garry Kasparov\"]\n[Result \"1-0\"]\n\n1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Ng5 Ngf6 6. Bd3 e6 7. N1f3 h6\n8. Nxe6 Qe7 9. O-O fxe6 10. Bg6+ Kd8 11. Bf4 b5 12. a4 Bb7 13. Re1 Nd5\n14. Bg3 Kc8 15. axb5 cxb5 16. Qd3 Bc6 17. Bf5 exf5 18. Rxe7 Bxe7 19. c4 1-0"
+  },
+  {
+    "id": "kasparov-topalov-1999",
+    "label": "Kasparov against Topalov, Wijk aan Zee 1999",
+    "title": "Kasparov against Topalov",
+    "white": "Garry Kasparov",
+    "black": "Veselin Topalov",
+    "where": "Wijk aan Zee, 1999",
+    "result": "1-0",
+    "pgn": "[Event \"Hoogovens\"]\n[Site \"Wijk aan Zee\"]\n[Date \"1999.01.20\"]\n[Round \"4\"]\n[White \"Garry Kasparov\"]\n[Black \"Veselin Topalov\"]\n[Result \"1-0\"]\n\n1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7\n8. Bh6 Bxh6 9. Qxh6 Bb7 10. a3 e5 11. O-O-O Qe7 12. Kb1 a6 13. Nc1 O-O-O\n14. Nb3 exd4 15. Rxd4 c5 16. Rd1 Nb6 17. g3 Kb8 18. Na5 Ba8 19. Bh3 d5\n20. Qf4+ Ka7 21. Rhe1 d4 22. Nd5 Nbxd5 23. exd5 Qd6 24. Rxd4 cxd4 25. Re7+ Kb6\n26. Qxd4+ Kxa5 27. b4+ Ka4 28. Qc3 Qxd5 29. Ra7 Bb7 30. Rxb7 Qc4 31. Qxf6 Kxa3\n32. Qxa6+ Kxb4 33. c3+ Kxc3 34. Qa1+ Kd2 35. Qb2+ Kd1 36. Bf1 Rd2 37. Rd7 Rxd7\n38. Bxc4 bxc4 39. Qxh8 Rd3 40. Qa8 c3 41. Qa4+ Ke1 42. f4 f5 43. Kc1 Rd2\n44. Qa7 1-0"
+  }
+]

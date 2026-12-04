@@ -1,0 +1,13 @@
+{
+  "name": "Pretty Chess",
+  "short_name": "Pretty Chess",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1c4536",
+  "lang": "en-GB",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

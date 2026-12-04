@@ -1,0 +1,71 @@
+Pretty Chess: what is new
+
+Upshot: the Master Game Reader page, with Pretty Chess built on top, kept as one static site that works offline.
+
+There was no separate Pretty Chess interface to start from. Pretty Chess was design notes only, so its interface is built on the Master Game Reader page, following those notes.
+
+Nothing here has been tested on a real iPhone 11 with VoiceOver.
+
+Daniel
+- Daniel volume and Speech rate sliders, both remembered on this device.
+- The word hoard is on by default, with a switch and a style choice. See LEXICON.md.
+
+Sound
+- Everything goes through one master bus with a gentle limiter (js/synth.js, LIMITER), so stacked sounds do not clip. Board sounds keep BOARD_GAIN 2. Sound volume slider, remembered.
+- Drum squares: rank drum, then the file drum with a metal ring, or a piano note for the file (C major from middle C, a to h), then a small metal tinkle that rises when a piece goes up the board and falls when it comes down. Gap between rank and file is a slider, 0.5 seconds by default.
+- Commentator equipment sounds (off by default): a CC0 walkie-talkie button press before Daniel's commentary and a CC0 end beep after it. See samples/CREDITS.md.
+- Tempo clocks now fade in over three seconds, have a wooden knock, and lean towards the square where the last move landed.
+
+Pause gates (data/pause-gates.json, js/pause-gates.js)
+- Each kind of pause has its own sound. A gate has an id, a name, a description, a trigger, a sound recipe, a duration or tension, and an enabled flag. Add a gate by adding JSON. Precedence: exceptions win, then the highest specificity, then the gate listed first.
+- Calibration timings: the tension block in data/pause-gates.json holds Ahsan's anchor timings. Change them there.
+- tools/render-samples.mjs writes samples/gate-<id>.wav for every gate with a sound.
+
+Wisdom (data/little-book.json, js/wisdom.js)
+- Play wisdom and Stop wisdom, a mood choice, and Wisdom in quiet positions (off by default). Shuffled, no repeats until all have been read. About two seconds and the wisdom chime between readings.
+
+Hints (js/hints.js)
+- Hint climbs one rung per tap on the same position: a sound on the square, its name, what the square says, the region. Tell me the move gives Stockfish's choice, only when asked. Each rung is announced in the Hints status line.
+
+Follow one piece (js/focus.js)
+- Choose a piece from the starting position. Its moves are read in full with up to two extra lines: threats it makes or faces, squares it controls, its share of a big swing, and when Stockfish wanted it to move. Other moves are read briefly. Its drums are louder and the others quieter. Its capture gets a dramatic note, and a promoted pawn is followed as its new piece.
+
+Games library (js/pgn-import.js, js/library.js)
+- Import PGN from a file (.pgn or .txt, through the Files app on iPhone) or pasted text. Thousands of games are checked with chess.js in batches. Bad games are listed, not fatal. Games are stored in IndexedDB on the device, with search by everything, players, event or tags.
+
+Offline (sw.js, manifest.webmanifest)
+- A service worker stores the whole app, Stockfish and its WASM, the games, the wisdom book and the sound samples. Daniel is an on-device voice on iOS, so speech needs no internet.
+- Safari can clear a website's stored data after about seven days without a visit. Adding Pretty Chess to the Home Screen from the Share menu keeps the app and the library much more safely, and the app asks for persistent storage.
+
+Tests
+- npm test runs the unit tests. npm run test:smoke runs the browser tests on port 8742.
+
+
+Drum sliders, tempo ticks, the great clock and presets
+
+Drum sliders (no fixed drum presets; a sound preset only moves these):
+- Drum size 0 to 1, default 0.5 (medium). Bigger is lower and longer.
+- Bass amount 0 to 1, default 0.35 (a little).
+- Drum volume 0 to 1.5, default 1 (100 percent), separate from overall sound volume.
+- Velocity 0 to 1, default 0.55 (medium). Harder is brighter, with a sharper start.
+Applied live to the rank drum, the file drum and the rank tinkle. The master limiter is unchanged.
+
+Tempo clocks are fast, gentle wooden ticks in the same family as the drums. They hover towards the last move, fade in, and duck under Daniel rather than stopping. Tick speed 0 to 1, default 0.7 (about four ticks a second). Tick volume 0 to 1.5, default 0.45. The existing Tempo clocks switch turns them on and off.
+
+The great clock is a slow, solemn, four-second toll, only when the action itself shifts. Triggers combine into a significance score: a big evaluation swing, a change of which side is better, the first capture or check after a quiet stretch, a new phase, a regrouping of pieces, or a jump in pause-gate tension. Cooldown of 4 half-moves. Optional once-per-shift. Volume and sensitivity sliders, plus an on and off switch, all saved. It waits for a gap in Daniel's speech, and ducks if speech starts during the decay.
+
+Engine search depth: 2 to 20 plies, then full strength (the original time-limited search). Saved, and used for commentary, hints, the word hoard check and the great clock.
+
+Sound presets sit on top of the sliders. Flicking one moves every sound slider and switch. Back to my settings puts the listener's own last values back.
+
+
+Intention nudges (js/nudges.js)
+
+Off by default. Short pulses (vertical) and frequency glides (horizontal) mark the squares a piece can legally reach. Left is a downward glide, right an upward glide. A knight is two pulses then a glide, or two glides then a pulse. Nothing here has been tested on a real iPhone 11 with VoiceOver.
+
+When they fire:
+- After a move is announced, once Daniel has finished and the destination drums and rank tinkle have finished, and not over the great clock or a pause chime.
+- When you choose a piece in Follow one piece, or tap Where is my piece? on a living piece: a preview of that piece's legal moves, ray by ray.
+- Hear intention nudge plays the focused piece's preview, or a practice knight path from e4 to d6.
+
+A diagonal pulse plus glide toggle is a suggestion still to be decided, and is off by default. When it is off, a diagonal is pulses only. Every figure is a slider with a default, a range and a step, remembered on this device. A band clamp, on by default, keeps the tones away from the ticks, the clock, the chime, the tinkle, and the Newspaper corner bands.
