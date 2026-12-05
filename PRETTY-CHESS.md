@@ -78,3 +78,12 @@ Louder square knocking (5 December 2026, local only, not published)
 - Measured offline in Chromium with a K-weighted 400 ms window on an e4 knock: old default -17.6 LUFS, peak -0.49 dBFS; new default -7.2 LUFS, peak -1.09 dBFS, about 10 dB louder, which is about twice as loud. Not tried on an iPhone 11. tests/knock-loudness.spec.js repeats the measurement.
 - The knock is denser and brighter because of the saturator. A phone that saved the old 100 percent keeps it, which is still about 6 dB louder than before.
 - There are no square rattles in the build yet. They are design only.
+
+
+Distance-matched move timing (5 December 2026, local only, not published)
+
+- Travel time follows the straight-line distance on the board, measured the way a television screen is measured, along the diagonal. A knight uses that same straight line (the square root of 5 for a standard leap).
+- The Travel pace slider sets how many seconds a seven-square straight crossing takes. Range 1.5 to 12 seconds, step 0.5, default 6 seconds, the slow setting. Seconds per square is the slider value divided by 7. VoiceOver hears "Travel pace, 6 seconds for a seven-square crossing". The shortest any move lasts is 0.3 seconds.
+- At the default, a rook or queen crossing seven straight squares takes 6 seconds, and seven diagonal squares take about 8.49 seconds. A knight leap takes about 1.92 seconds.
+- When drum squares are on, the existing square knock plays once on each square the piece enters, evenly spaced over that travel time. The arrival keeps the rank tinkle. Castling is two marches in a row, king first, then rook. A knight has no squares in between, so it waits its geometric time and then uses the ordinary landing knock. There is no new knight leap sound, and knock levels are unchanged.
+- Not tested on a real iPhone 11 with VoiceOver.

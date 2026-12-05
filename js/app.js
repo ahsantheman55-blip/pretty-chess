@@ -111,6 +111,7 @@ import {
   graftMoves,
   steppingLine,
 } from './weave.js';
+import { TRAVEL_PACE, marchSchedule, travelPaceSpeech } from './travel-timing.js';
 import {
   LOOP_PAUSE_MS,
   finishAction,
@@ -154,6 +155,8 @@ const scenicNote = document.querySelector('#scenic-note');
 const loopSwitch = document.querySelector('#loop-switch');
 const speedInput = document.querySelector('#speed-limit');
 const speedReadout = document.querySelector('#speed-readout');
+const travelPaceInput = document.querySelector('#travel-pace');
+const travelPaceReadout = document.querySelector('#travel-pace-readout');
 const drumSwitch = document.querySelector('#drum-switch');
 const drumsOnlySwitch = document.querySelector('#drums-only-switch');
 const lostAutoSwitch = document.querySelector('#lost-auto-switch');
@@ -410,6 +413,7 @@ speedInput.addEventListener('input', () => {
   speedInput.setAttribute('aria-valuetext', `${Number(speedInput.value).toFixed(1)} seconds`);
   storeValue('mgr-speed-limit', speedInput.value);
 });
+bindSpokenSlider(travelPaceInput, travelPaceReadout, 'pc-travel-pace', travelPaceSpeech);
 weavePlyInput.addEventListener('change', () => storeValue('mgr-weave-ply', weavePlyInput.value));
 hoardSwitch.addEventListener('click', () => setSwitch(hoardSwitch, (value) => {
   hoardOn = value;
@@ -856,6 +860,9 @@ lostAutoSwitch.setAttribute('aria-checked', lostAuto ? 'true' : 'false');
 tempoSwitch.setAttribute('aria-checked', tempoOn ? 'true' : 'false');
 militarySwitch.setAttribute('aria-checked', militaryOn ? 'true' : 'false');
 restoreNumber(speedInput, speedReadout, 'mgr-speed-limit', 2, 'seconds');
+restoreNumber(travelPaceInput, null, 'pc-travel-pace', TRAVEL_PACE.default, '');
+travelPaceReadout.textContent = travelPaceSpeech(Number(travelPaceInput.value)).replace('Travel pace, ', '');
+travelPaceInput.setAttribute('aria-valuetext', travelPaceSpeech(Number(travelPaceInput.value)));
 restoreNumber(rateInput, rateReadout, 'pc-rate', 1, 'times');
 restoreNumber(volumeInput, null, 'pc-daniel-volume', 1, '');
 showNumber(volumeInput, volumeReadout, 'percent');
@@ -1789,28 +1796,36 @@ async function playEngineMove(my) {
 
 function startMoveSounds(move) {
   const player = ensureAudio();
+  const my = token;
   soundTail = (async () => {
-    if (!player || !move) return;
+    if (!move) return;
     try {
     const tempo = militaryTempo({
       swing: Boolean(linesFor(ply).some((line) => line.startsWith('Big swing'))),
       hanging: sideHanging(move.color === 'w' ? 'b' : 'w'),
     });
-    if (militaryOn) {
+    if (player && militaryOn) {
       const gameOver = Boolean(move.after) && isTerminalFen(move.after) || (lineKind === 'pgn' && ply >= moves.length - 1);
       await player.playMilitary(patternForMove(move, { gameOver }), tempo.tempo, tempo.gain);
+      if (token !== my) return;
     }
-    if (drumsOn && move.to) {
-      const rankDelta = Number(move.to[1]) - Number(move.from[1]);
-      await player.playSquare(move.to, {
+    const schedule = marchSchedule(move, Number(travelPaceInput.value));
+    if (player && drumsOn && schedule.legs.length) {
+      await player.playSchedule(schedule, {
         fileGap: Number(fileGapInput.value) || 0.5,
         piano: pianoOn,
         ring: ringOn,
-        rankDirection: tinkleOn ? Math.sign(rankDelta) : 0,
         gain: focusDrumGain(ply),
+        rankDirectionFor(leg) {
+          return tinkleOn ? Math.sign(Number(leg.to[1]) - Number(leg.from[1])) : 0;
+        },
       });
+      if (token !== my) return;
+    } else if (schedule.totalSeconds) {
+      await waitIfCurrent(schedule.totalSeconds * 1000, my);
+      if (token !== my) return;
     }
-    if (lostAuto && linesFor(ply).some((line) => line.startsWith('Big swing')) && allowAutoLostDrum({ enabled: true, ply, lastPly: lastLostPly })) {
+    if (player && lostAuto && linesFor(ply).some((line) => line.startsWith('Big swing')) && allowAutoLostDrum({ enabled: true, ply, lastPly: lastLostPly })) {
       lastLostPly = ply;
       await player.playLost(move.to);
     }
@@ -1818,6 +1833,12 @@ function startMoveSounds(move) {
       // A missing audio device should not stop the moves.
     }
   })();
+}
+
+function waitIfCurrent(ms, my) {
+  return new Promise((resolve) => {
+    window.setTimeout(() => resolve(token === my), Math.max(0, ms));
+  });
 }
 
 function maybeStartTicks() {

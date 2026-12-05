@@ -1,6 +1,6 @@
 // Pretty Chess service worker: keeps the whole app on the device, so it works with
 // no internet. Bump VERSION whenever a file changes, so phones fetch the new set.
-const VERSION = 'pretty-chess-v11';
+const VERSION = 'pretty-chess-v12';
 const PRECACHE = [
   './',
   'index.html',
@@ -22,6 +22,7 @@ const PRECACHE = [
   'js/scenic-phrases.js',
   'js/scenic.js',
   'js/scheduler.js',
+  'js/travel-timing.js',
   'js/speech.js',
   'js/synth.js',
   'js/uci.js',

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/narrate.test.js tests/games.test.js tests/bundle.test.js tests/scenic.test.js tests/weave.test.js tests/scheduler.test.js tests/loop.test.js tests/audio.test.js tests/lexicon.test.js tests/pause-gates.test.js tests/wisdom.test.js tests/hints.test.js tests/focus.test.js tests/pgn-import.test.js tests/settings.test.js tests/sound-settings.test.js tests/nudges.test.js tests/great-clock.test.js tests/presets.test.js tests/serious-quotes.test.js tests/serious-data.test.js tests/serious-mix.test.js tests/voice.test.js tests/murmurs.test.js tests/daniel-moods.test.js",
+    "test": "node --test tests/narrate.test.js tests/games.test.js tests/bundle.test.js tests/scenic.test.js tests/weave.test.js tests/scheduler.test.js tests/loop.test.js tests/audio.test.js tests/travel-timing.test.js tests/lexicon.test.js tests/pause-gates.test.js tests/wisdom.test.js tests/hints.test.js tests/focus.test.js tests/pgn-import.test.js tests/settings.test.js tests/sound-settings.test.js tests/nudges.test.js tests/great-clock.test.js tests/presets.test.js tests/serious-quotes.test.js tests/serious-data.test.js tests/serious-mix.test.js tests/voice.test.js tests/murmurs.test.js tests/daniel-moods.test.js",
     "test:smoke": "playwright test"
   },
   "devDependencies": {

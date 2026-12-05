@@ -416,13 +416,13 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
   }
 
   return {
-    playSquare(square, { fileGap = 0.15, piano = false, ring = false, rankDirection = 0, gain = 1, drum } = {}) {
+    playSquare(square, { fileGap = 0.15, piano = false, ring = false, rankDirection = 0, gain = 1, drum, when } = {}) {
       const plan = squareDrumPlan(square, { fileGap });
       if (!plan.length) return Promise.resolve();
       const shape = drumShape({ ...drums, ...(drum || {}), volume: (drum?.volume ?? drums.volume) * gain });
       const shaped = plan.map((event) => applyDrumShape(event, shape));
       const [rank, file] = shaped;
-      const origin = ctx.currentTime + 0.02;
+      const origin = when ?? (ctx.currentTime + 0.02);
       let seconds = planEndSeconds(shaped);
       if (piano) {
         recipe(drumRecipeFromPlan([plan[0]], shape), { when: origin, gainScale: BOARD_GAIN, destination: knockBus });
@@ -440,7 +440,33 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
         const tinkle = tinkleRecipe(rankDirection, shape);
         seconds = tinkleAt + recipe(tinkle, { when: origin + tinkleAt, gainScale: BOARD_GAIN, destination: knockBus });
       }
-      return wait(seconds * 1000 + 40);
+      const delay = Math.max(0, origin - ctx.currentTime);
+      return wait((delay + seconds) * 1000 + 40);
+    },
+    // Schedule existing square knocks along a distance-matched march. Sounds are
+    // unchanged; only their start times follow the travel plan.
+    playSchedule(schedule, options = {}) {
+      if (!schedule?.legs?.length) {
+        return wait(Math.max(0, (schedule?.totalSeconds || 0) * 1000));
+      }
+      const origin = options.when ?? (ctx.currentTime + 0.02);
+      let last = wait(Math.max(0, schedule.totalSeconds * 1000));
+      for (const leg of schedule.legs) {
+        const direction = options.rankDirectionFor?.(leg) || 0;
+        for (let index = 0; index < leg.squares.length; index += 1) {
+          const arrival = index === leg.squares.length - 1;
+          last = this.playSquare(leg.squares[index], {
+            fileGap: options.fileGap,
+            piano: options.piano,
+            ring: options.ring,
+            gain: options.gain,
+            drum: options.drum,
+            when: origin + leg.knockAt[index],
+            rankDirection: arrival ? direction : 0,
+          });
+        }
+      }
+      return last;
     },
     playGreatClock({ volume = 0.8 } = {}) {
       const sound = greatClockRecipe({ volume });

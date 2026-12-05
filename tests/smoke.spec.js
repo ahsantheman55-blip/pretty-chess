@@ -65,6 +65,7 @@ test('steps through a game and receives Stockfish evaluations', async ({ page })
   await expect(page.getByRole('switch', { name: 'Drum squares', exact: true })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('switch', { name: 'Military drums', exact: true })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('slider', { name: 'Speed limit', exact: true })).toHaveAttribute('aria-valuetext', '2.0 seconds');
+  await expect(page.getByRole('slider', { name: 'Travel pace', exact: true })).toHaveAttribute('aria-valuetext', 'Travel pace, 6 seconds for a seven-square crossing');
   await expect(page.getByRole('button', { name: 'Where am I?', exact: true })).toBeVisible();
   await expect(page.getByRole('slider', { name: 'Speech rate', exact: true })).toBeVisible();
   await expect(page.getByRole('slider', { name: 'Pause between moves', exact: true })).toBeVisible();

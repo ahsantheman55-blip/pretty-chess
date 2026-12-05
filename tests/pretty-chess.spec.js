@@ -210,7 +210,9 @@ test('drum, tick, great clock and depth sliders are saved with spoken values', a
   await page.locator('#tick-speed').fill('0.2');
   await page.locator('#great-clock-sensitivity').fill('0.8');
   await page.locator('#engine-depth').fill('3');
+  await page.locator('#travel-pace').fill('8');
   await expect(page.locator('#drum-size')).toHaveAttribute('aria-valuetext', 'Drum size, very large');
+  await expect(page.locator('#travel-pace')).toHaveAttribute('aria-valuetext', 'Travel pace, 8 seconds for a seven-square crossing');
   await expect(page.locator('#drum-bass')).toHaveAttribute('aria-valuetext', 'Bass amount, full');
   await expect(page.locator('#engine-depth')).toHaveAttribute('aria-valuetext', '3 plies, about one and a half moves');
   await page.getByRole('switch', { name: 'Great clock', exact: true }).click();
@@ -220,6 +222,7 @@ test('drum, tick, great clock and depth sliders are saved with spoken values', a
   await expect(page.locator('#tick-speed')).toHaveValue('0.2');
   await expect(page.locator('#great-clock-sensitivity')).toHaveValue('0.8');
   await expect(page.locator('#engine-depth')).toHaveValue('3');
+  await expect(page.locator('#travel-pace')).toHaveValue('8');
   await expect(page.getByRole('switch', { name: 'Great clock', exact: true })).toHaveAttribute('aria-checked', 'true');
 });
 
