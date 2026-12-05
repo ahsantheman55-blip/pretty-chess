@@ -112,6 +112,7 @@ import {
   steppingLine,
 } from './weave.js';
 import { TRAVEL_PACE, marchSchedule, travelPaceSpeech } from './travel-timing.js';
+import { initExtras } from './pc-extras.js';
 import {
   LOOP_PAUSE_MS,
   finishAction,
@@ -288,6 +289,7 @@ let loopTimer = 0;
 let waitTimer = 0;
 let moveStartedAt = 0;
 let soundTail = Promise.resolve();
+let extras = null;
 let lastLostPly = null;
 let enginePlies = 0;
 let audio = null;
@@ -882,6 +884,8 @@ restoreNumber(pauseScaleInput, null, 'pc-pause-scale', 1, '');
 restoreNumber(engineDepthInput, null, 'pc-engine-depth', FULL_DEPTH, '');
 refreshDrumSpeech();
 refreshTickSpeech();
+extras = initExtras({ ensureAudio, getFen: currentPositionFen, announce });
+extras.setPlayingProbe(() => playing);
 greatClockVolumeReadout.textContent = `${Math.round(Number(greatClockVolumeInput.value) * 100)}%`;
 greatClockVolumeInput.setAttribute('aria-valuetext', greatClockVolumeSpeech(Number(greatClockVolumeInput.value)));
 greatClockSensitivityReadout.textContent = qualityWord(Number(greatClockSensitivityInput.value), SENSITIVITY_WORDS);
@@ -1165,6 +1169,7 @@ function showMove(my, { autoplay, withIntro }) {
   const leading = lead ? [...intro, lead] : intro;
   const { text, moveText, commentary, early } = speechFor(ply, leading);
   startMoveSounds(moves[ply]);
+  extras?.onMoveStarted();
   focusAnalysis();
   render();
   if (commentary && (gatesOn || equipmentOn)) {
@@ -1466,6 +1471,7 @@ function halt() {
   waitTimer = 0;
   holdAhead = false;
   soundTail = Promise.resolve();
+  extras?.onHalt();
   audio?.stopAll();
   wisdomLoop?.stop();
   speaker.cancel();
@@ -1474,6 +1480,7 @@ function halt() {
 }
 
 function render() {
+  extras?.onRender();
   const total = gameLength();
   if (!game) {
     moveCount.textContent = 'No game yet.';
@@ -1811,15 +1818,21 @@ function startMoveSounds(move) {
     }
     const schedule = marchSchedule(move, Number(travelPaceInput.value));
     if (player && drumsOn && schedule.legs.length) {
-      await player.playSchedule(schedule, {
-        fileGap: Number(fileGapInput.value) || 0.5,
-        piano: pianoOn,
-        ring: ringOn,
-        gain: focusDrumGain(ply),
-        rankDirectionFor(leg) {
-          return tinkleOn ? Math.sign(Number(leg.to[1]) - Number(leg.from[1])) : 0;
-        },
-      });
+      extras?.moveSoundsStarted(schedule.totalSeconds);
+      try {
+        await player.playSchedule(schedule, {
+          fileGap: Number(fileGapInput.value) || 0.5,
+          piano: pianoOn,
+          ring: ringOn,
+          gain: focusDrumGain(ply),
+          rankDirectionFor(leg) {
+            return tinkleOn ? Math.sign(Number(leg.to[1]) - Number(leg.from[1])) : 0;
+          },
+          ...(extras?.marchOptions() || {}),
+        });
+      } finally {
+        extras?.moveSoundsEnded();
+      }
       if (token !== my) return;
     } else if (schedule.totalSeconds) {
       await waitIfCurrent(schedule.totalSeconds * 1000, my);
@@ -1842,7 +1855,7 @@ function waitIfCurrent(ms, my) {
 }
 
 function maybeStartTicks() {
-  if (!tempoOn || !moves[ply]) return;
+  if (!tempoOn || !moves[ply] || extras?.clockModeOn()) return;
   const player = ensureAudio();
   if (!player) return;
   const side = moves[ply].color === 'w' ? 'b' : 'w';

@@ -87,3 +87,14 @@ Distance-matched move timing (5 December 2026, local only, not published)
 - At the default, a rook or queen crossing seven straight squares takes 6 seconds, and seven diagonal squares take about 8.49 seconds. A knight leap takes about 1.92 seconds.
 - When drum squares are on, the existing square knock plays once on each square the piece enters, evenly spaced over that travel time. The arrival keeps the rank tinkle. Castling is two marches in a row, king first, then rook. A knight has no squares in between, so it waits its geometric time and then uses the ordinary landing knock. There is no new knight leap sound, and knock levels are unchanged.
 - Not tested on a real iPhone 11 with VoiceOver.
+
+
+Touch haptics, navigation tones, Nightfire clock ensemble and march shaping (5 December 2026)
+
+Everything here is a switch with its own sliders, and every switch is off by default, so nothing existing changes until it is switched on. Not tested on a real iPhone 11 with VoiceOver, and not tested on a real Android phone.
+
+- Board explorer: an 8 by 8 grid of labelled squares for the current position, with arrow keys, Home, End, Page Up and Page Down. It is hidden until switched on.
+- Touch haptics (navigator.vibrate, Android Chrome): the number of pulses names the piece (pawn 1 to king 6), white pulses are spaced and black pulses tight, an empty square is one tick. Sliders: Haptic strength 50 to 300 percent (default 100), Centre boost 0 to 200 percent (80), Endgame boost 0 to 300 percent (100). iPhone Safari has no vibrate, so a labelled note says so and nothing fails.
+- File and rank tones: files a to h rise from Base frequency (100 to 600 Hz, default 200) in Step between files (20 to 200 Hz, default 100). Ranks use the same ladder; moving up adds a rising pulse of ticks and moving down a falling pulse. Sliders: File tone volume (35), Rank tone volume (30), Pulse rate 2 to 16 ticks a second (8), Pulse volume (50). Tones are quiet, short, and wait while a move's own sounds play.
+- Nightfire clock ensemble: fire crackle, ticks, octave ticks and a low ember, synthesised in Web Audio (no recordings). Each move has a countdown (Time per move 10 to 300 seconds, default 30). Sliders: Ensemble volume 0 to 150 percent (50), Urgency threshold 5 to 90 percent of time left (40). When on, it replaces the Tempo clocks ticks. A demo button plays 16 seconds from calm to urgent.
+- March shaping and knight leap: March knock drop 0 to 12 dB (4) on pass-by knocks, and a rising glide for a knight (Knight leap volume, default 30 percent).

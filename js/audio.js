@@ -453,13 +453,18 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
       let last = wait(Math.max(0, schedule.totalSeconds * 1000));
       for (const leg of schedule.legs) {
         const direction = options.rankDirectionFor?.(leg) || 0;
+        const legStart = leg.knockAt[leg.knockAt.length - 1] - leg.travelSeconds;
+        if (options.leapFor && leg.piece === 'n') {
+          const leap = options.leapFor(leg);
+          if (leap) this.playRecipe(leap, { when: origin + legStart });
+        }
         for (let index = 0; index < leg.squares.length; index += 1) {
           const arrival = index === leg.squares.length - 1;
           last = this.playSquare(leg.squares[index], {
             fileGap: options.fileGap,
             piano: options.piano,
             ring: options.ring,
-            gain: options.gain,
+            gain: arrival ? options.gain : (options.gain ?? 1) * (options.passGain ?? 1),
             drum: options.drum,
             when: origin + leg.knockAt[index],
             rankDirection: arrival ? direction : 0,
@@ -468,6 +473,7 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
       }
       return last;
     },
+    now: () => ctx.currentTime,
     playGreatClock({ volume = 0.8 } = {}) {
       const sound = greatClockRecipe({ volume });
       recipe(sound, { destination: clockBus, gainScale: BOARD_GAIN });

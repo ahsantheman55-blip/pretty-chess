@@ -459,6 +459,160 @@
       </div>
     </section>
 
+    <section aria-labelledby="extras-heading">
+      <h2 id="extras-heading">Touch, navigation tones and clock</h2>
+      <p class="switch-note">Everything in this section is off until you switch it on. Each switch has its own sliders.</p>
+
+      <h3 id="explorer-heading">Board explorer</h3>
+      <div class="switch-pair">
+        <button type="button" id="explorer-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="explorer-switch-note">
+          Board explorer
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="explorer-switch-note" class="switch-note">Shows a board you can explore with the arrow keys, a screen reader or a finger. It shows the current position. Home and End jump to the a and h files, Page Up and Page Down to ranks 8 and 1. Off by default.</p>
+      <div id="explorer-board" role="grid" aria-label="Board explorer, rank 8 at the top" hidden></div>
+      <p id="explorer-status" class="switch-note" role="status" aria-live="polite"></p>
+
+      <h3 id="haptics-heading">Touch haptics</h3>
+      <div class="switch-pair">
+        <button type="button" id="haptics-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="haptics-switch-note">
+          Touch haptics
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="haptics-switch-note" class="switch-note">When you touch or focus a square in the explorer, the phone vibrates. The number of pulses names the piece: pawn 1, knight 2, bishop 3, rook 4, queen 5, king 6. White pieces have spaced pulses and black pieces tight ones. An empty square gives one short tick. Centre squares buzz longer, and more so in endgames. Off by default.</p>
+      <p id="haptics-note" class="switch-note" role="status"></p>
+      <div class="buttons"><button type="button" id="haptics-test">Test vibration</button></div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="haptic-strength">Haptic strength</label>
+          <span id="haptic-strength-readout" class="readout" aria-hidden="true">100 percent</span>
+        </div>
+        <input id="haptic-strength" type="range" min="0.5" max="3" step="0.1" value="1" aria-valuetext="Haptic strength, 100 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="haptic-centre">Centre boost</label>
+          <span id="haptic-centre-readout" class="readout" aria-hidden="true">80 percent</span>
+        </div>
+        <input id="haptic-centre" type="range" min="0" max="2" step="0.1" value="0.8" aria-valuetext="Centre boost, 80 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="haptic-endgame">Endgame boost</label>
+          <span id="haptic-endgame-readout" class="readout" aria-hidden="true">100 percent</span>
+        </div>
+        <input id="haptic-endgame" type="range" min="0" max="3" step="0.1" value="1" aria-valuetext="Endgame boost, 100 percent">
+      </div>
+
+      <h3 id="tones-heading">File and rank tones</h3>
+      <div class="switch-pair">
+        <button type="button" id="tones-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="tones-switch-note">
+          Navigation tones
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="tones-switch-note" class="switch-note">Moving between squares in the explorer plays a file tone, then a rank tone. Files a to h rise from the base frequency in equal steps, queenside to kingside. Ranks use the same ladder. Moving up the board adds a rising pulse of ticks that speed up. Moving down adds a falling pulse that slows down. Tones stay quiet and wait for move sounds to finish, so they do not clash with the square knocks. Off by default.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-base">Base frequency</label>
+          <span id="tone-base-readout" class="readout" aria-hidden="true">200 hertz</span>
+        </div>
+        <input id="tone-base" type="range" min="100" max="600" step="10" value="200" aria-valuetext="Base frequency, 200 hertz">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-step">Step between files</label>
+          <span id="tone-step-readout" class="readout" aria-hidden="true">100 hertz</span>
+        </div>
+        <input id="tone-step" type="range" min="20" max="200" step="5" value="100" aria-valuetext="Step between files, 100 hertz">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-file-volume">File tone volume</label>
+          <span id="tone-file-volume-readout" class="readout" aria-hidden="true">35 percent</span>
+        </div>
+        <input id="tone-file-volume" type="range" min="0" max="1" step="0.05" value="0.35" aria-valuetext="File tone volume, 35 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-rank-volume">Rank tone volume</label>
+          <span id="tone-rank-volume-readout" class="readout" aria-hidden="true">30 percent</span>
+        </div>
+        <input id="tone-rank-volume" type="range" min="0" max="1" step="0.05" value="0.3" aria-valuetext="Rank tone volume, 30 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-pulse-rate">Pulse rate</label>
+          <span id="tone-pulse-rate-readout" class="readout" aria-hidden="true">8 ticks a second</span>
+        </div>
+        <input id="tone-pulse-rate" type="range" min="2" max="16" step="0.5" value="8" aria-valuetext="Pulse rate, 8 ticks a second">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="tone-pulse-volume">Pulse volume</label>
+          <span id="tone-pulse-volume-readout" class="readout" aria-hidden="true">50 percent</span>
+        </div>
+        <input id="tone-pulse-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-valuetext="Pulse volume, 50 percent">
+      </div>
+
+      <h3 id="ensemble-heading">Nightfire clock ensemble</h3>
+      <div class="switch-pair">
+        <button type="button" id="ensemble-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="ensemble-switch-note">
+          Nightfire clock ensemble
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="ensemble-switch-note" class="switch-note">A layered ensemble of fire crackle and ticks, made live with Web Audio, no recordings. While a game plays, each move has a countdown. The ensemble thickens as the time runs low: more crackle, quicker ticks, then an octave tick and a low ember. When it is on, it replaces the Tempo clocks ticks. Off by default.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="ensemble-volume">Ensemble volume</label>
+          <span id="ensemble-volume-readout" class="readout" aria-hidden="true">50 percent</span>
+        </div>
+        <input id="ensemble-volume" type="range" min="0" max="1.5" step="0.05" value="0.5" aria-valuetext="Ensemble volume, 50 percent">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="ensemble-threshold">Urgency threshold</label>
+          <span id="ensemble-threshold-readout" class="readout" aria-hidden="true">the ensemble thickens when 40 percent of the time is left</span>
+        </div>
+        <input id="ensemble-threshold" type="range" min="5" max="90" step="5" value="40" aria-valuetext="Urgency threshold, the ensemble thickens when 40 percent of the time is left">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="ensemble-seconds">Time per move</label>
+          <span id="ensemble-seconds-readout" class="readout" aria-hidden="true">30 seconds</span>
+        </div>
+        <input id="ensemble-seconds" type="range" min="10" max="300" step="5" value="30" aria-valuetext="Time per move, 30 seconds">
+      </div>
+      <div class="buttons"><button type="button" id="ensemble-demo">Hear the ensemble</button></div>
+      <p id="ensemble-status" class="switch-note" role="status" aria-live="polite"></p>
+
+      <h3 id="march-heading">March shaping and knight leap</h3>
+      <div class="switch-pair">
+        <button type="button" id="march-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="march-switch-note">
+          March shaping and knight leap
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="march-switch-note" class="switch-note">With drum squares on, the knocks a piece passes on its way are quieter by the drop below, so the arrival is the loudest. A knight gets one rising glide over its leap before the landing knock. Off by default.</p>
+      <div class="field">
+        <div class="slider-head">
+          <label for="march-drop">March knock drop</label>
+          <span id="march-drop-readout" class="readout" aria-hidden="true">4 decibels</span>
+        </div>
+        <input id="march-drop" type="range" min="0" max="12" step="0.5" value="4" aria-valuetext="March knock drop, 4 decibels">
+      </div>
+      <div class="field">
+        <div class="slider-head">
+          <label for="leap-volume">Knight leap volume</label>
+          <span id="leap-volume-readout" class="readout" aria-hidden="true">30 percent</span>
+        </div>
+        <input id="leap-volume" type="range" min="0" max="1" step="0.05" value="0.3" aria-valuetext="Knight leap volume, 30 percent">
+      </div>
+    </section>
+
     <section aria-labelledby="wisdom-heading">
       <h2 id="wisdom-heading">Wisdom</h2>
       <p>The little book: 315 short sayings, fables and plain-language knowledge, read by Daniel in shuffled order. Nothing repeats until the whole list has been read. Between two readings, a soft wooden chime marks the next thought.</p>
