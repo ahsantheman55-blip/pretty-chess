@@ -25,11 +25,11 @@ export const VELOCITY_WORDS = ['very soft', 'soft', 'medium', 'hard', 'very hard
 export const SPEED_WORDS = ['very slow', 'slow', 'medium', 'fast', 'very fast'];
 export const SENSITIVITY_WORDS = ['only the biggest shifts', 'big shifts', 'medium', 'quite sensitive', 'very sensitive'];
 
-export const DRUM_DEFAULTS = { size: 0.5, bass: 0.35, volume: 1, velocity: 0.55 };
+export const DRUM_DEFAULTS = { size: 0.5, bass: 0.35, volume: 3, velocity: 0.55 };
 export const DRUM_RANGES = {
   size: { min: 0, max: 1, step: 0.05, default: 0.5 },
   bass: { min: 0, max: 1, step: 0.05, default: 0.35 },
-  volume: { min: 0, max: 1.5, step: 0.05, default: 1 },
+  volume: { min: 0, max: 6, step: 0.1, default: 3 },
   velocity: { min: 0, max: 1, step: 0.05, default: 0.55 },
 };
 
@@ -55,7 +55,7 @@ export const FULL_DEPTH = 21;
 export function drumShape(settings = {}) {
   const size = clamp(settings.size ?? DRUM_DEFAULTS.size, 0, 1);
   const bass = clamp(settings.bass ?? DRUM_DEFAULTS.bass, 0, 1);
-  const volume = clamp(settings.volume ?? DRUM_DEFAULTS.volume, 0, 1.5);
+  const volume = clamp(settings.volume ?? DRUM_DEFAULTS.volume, 0, DRUM_RANGES.volume.max);
   const velocity = clamp(settings.velocity ?? DRUM_DEFAULTS.velocity, 0, 1);
   return {
     size,
@@ -211,7 +211,8 @@ export function drumBassSpeech(value) {
 }
 
 export function drumVolumeSpeech(value) {
-  return spokenValue('Drum volume', percentSpeech(value));
+  const percent = Math.round(clamp(value, 0, DRUM_RANGES.volume.max) * 100);
+  return spokenValue('Drum volume', `${percent} percent`);
 }
 
 export function drumVelocitySpeech(value) {

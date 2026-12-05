@@ -1,4 +1,4 @@
-import { createMasterBus, metalRingRecipe, pianoRecipe, playRecipe, recipeSeconds } from './synth.js';
+import { createKnockBus, createMasterBus, metalRingRecipe, pianoRecipe, playRecipe, recipeSeconds } from './synth.js';
 import { greatClockRecipe } from './great-clock.js';
 import { nudgeRecipe, planDurationMs } from './nudges.js';
 import {
@@ -170,6 +170,8 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
   // Everything goes through one master bus with a gentle limiter, so stacked sounds do not clip.
   const bus = createMasterBus(ctx, volume);
   const out = bus.input;
+  // Square knocks (drums, ring, piano note, tinkle, hints) get their own saturating limiter bus.
+  const knockBus = createKnockBus(ctx, out);
   const samples = new Map();
   const clockBus = ctx.createGain();
   clockBus.gain.value = 1;
@@ -423,20 +425,20 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
       const origin = ctx.currentTime + 0.02;
       let seconds = planEndSeconds(shaped);
       if (piano) {
-        recipe(drumRecipeFromPlan([plan[0]], shape), { when: origin, gainScale: BOARD_GAIN });
+        recipe(drumRecipeFromPlan([plan[0]], shape), { when: origin, gainScale: BOARD_GAIN, destination: knockBus });
         const fileIndex = square.charCodeAt(0) - 97;
-        seconds = Math.max(seconds, file.at + recipe(pianoRecipe(fileIndex, { at: 0, gain: 0.32 * shape.volume }), { when: origin + file.at }) * 0.6);
+        seconds = Math.max(seconds, file.at + recipe(pianoRecipe(fileIndex, { at: 0, gain: 0.32 * shape.volume }), { when: origin + file.at, destination: knockBus }) * 0.6);
       } else {
-        recipe(drumRecipeFromPlan(plan, shape), { when: origin, gainScale: BOARD_GAIN });
+        recipe(drumRecipeFromPlan(plan, shape), { when: origin, gainScale: BOARD_GAIN, destination: knockBus });
         if (ring) {
-          recipe(metalRingRecipe(file.frequency, { at: 0, gain: 0.1 * shape.volume }), { when: origin + file.at });
+          recipe(metalRingRecipe(file.frequency, { at: 0, gain: 0.1 * shape.volume }), { when: origin + file.at, destination: knockBus });
           seconds += 0.12;
         }
       }
       if (rankDirection) {
         const tinkleAt = seconds + 0.05;
         const tinkle = tinkleRecipe(rankDirection, shape);
-        seconds = tinkleAt + recipe(tinkle, { when: origin + tinkleAt, gainScale: BOARD_GAIN });
+        seconds = tinkleAt + recipe(tinkle, { when: origin + tinkleAt, gainScale: BOARD_GAIN, destination: knockBus });
       }
       return wait(seconds * 1000 + 40);
     },
@@ -451,7 +453,7 @@ export function createPlayer(ctx, { volume = 1 } = {}) {
     playHint(square, kind) {
       const plan = hintContourPlan(square, kind);
       const shape = drumShape(drums);
-      recipe(drumRecipeFromPlan(plan, shape), { gainScale: BOARD_GAIN });
+      recipe(drumRecipeFromPlan(plan, shape), { gainScale: BOARD_GAIN, destination: knockBus });
       return wait(planEndSeconds(plan.map((event) => applyDrumShape(event, shape))) * 1000 + 40);
     },
     playRecipe(recipeData, options) {

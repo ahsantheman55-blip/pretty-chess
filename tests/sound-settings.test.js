@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
   DRUM_DEFAULTS,
+  DRUM_RANGES,
   FULL_DEPTH,
   TICK_DUCK,
   applyDrumShape,
@@ -9,6 +11,7 @@ import {
   drumBassSpeech,
   drumShape,
   drumSizeSpeech,
+  drumVolumeSpeech,
   drumVelocitySpeech,
   goCommand,
   greatClockThreshold,
@@ -17,6 +20,8 @@ import {
   tempoTickRecipe,
 } from '../js/sound-settings.js';
 import { createPlayer, squareDrumPlan } from '../js/audio.js';
+import { KNOCK_BUS } from '../js/synth.js';
+import { PRESETS } from '../js/presets.js';
 
 function mockContext() {
   const oscs = [];
@@ -171,4 +176,38 @@ test('engine depth labels and the UCI go command', () => {
   assert.equal(goCommand({ depth: 20, moveTime: 700 }), 'go depth 20');
   assert.equal(goCommand({ depth: FULL_DEPTH, moveTime: 700 }), 'go movetime 700');
   assert.ok(greatClockThreshold(1) < greatClockThreshold(0));
+});
+
+// Louder square knocking (5 December 2026, local only). The old drum volume ran 0 to 150 percent,
+// default 100 percent, and the output peak was already -0.5 dBFS at the default.
+test('square knock volume: new default 300 percent, new maximum 600 percent, same slider', () => {
+  assert.equal(DRUM_DEFAULTS.volume, 3);
+  assert.equal(DRUM_RANGES.volume.default, 3);
+  assert.equal(DRUM_RANGES.volume.max, 6);
+  assert.equal(DRUM_RANGES.volume.min, 0);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="drum-volume" type="range" min="0" max="6" step="0.1" value="3" aria-valuetext="Drum volume, 300 percent"/);
+  assert.match(html, /id="drum-volume-readout"[^>]*>300%</);
+  assert.equal(drumVolumeSpeech(3), 'Drum volume, 300 percent');
+  assert.equal(drumVolumeSpeech(6), 'Drum volume, 600 percent');
+  assert.equal(drumVolumeSpeech(9), 'Drum volume, 600 percent', 'the spoken value stops at the maximum');
+  assert.equal(drumShape({ volume: 6 }).volume, 6);
+  assert.equal(drumShape({ volume: 9 }).volume, 6);
+});
+
+test('presets keep their drum volume in the same proportion, inside the new range', () => {
+  const expected = { 'moonlit-cavern': 3.6, 'electric-ants': 4.1, 'oracle-at-two-plies': 3, 'thunder-tea-ceremony': 4.5, 'kaleidoscope-corridor': 3.3, 'deep-well': 2.7 };
+  for (const preset of PRESETS) {
+    assert.equal(preset.values.drumVolume, expected[preset.id], preset.id);
+    assert.ok(preset.values.drumVolume <= DRUM_RANGES.volume.max, preset.id);
+  }
+});
+
+test('the knock bus is a headroom stage, a tanh saturator and a fast limiter, with a ceiling under full scale', () => {
+  assert.ok(KNOCK_BUS.headroom > 0 && KNOCK_BUS.headroom < 1);
+  assert.ok(KNOCK_BUS.drive > 1);
+  assert.ok(KNOCK_BUS.limiter.ratio >= 12);
+  assert.ok(KNOCK_BUS.limiter.attack <= 0.002);
+  assert.ok(KNOCK_BUS.limiter.threshold <= -3);
+  assert.ok(KNOCK_BUS.makeupDb <= 0, 'no positive makeup gain after the limiter, so nothing can clip');
 });

@@ -69,3 +69,12 @@ When they fire:
 - Hear intention nudge plays the focused piece's preview, or a practice knight path from e4 to d6.
 
 A diagonal pulse plus glide toggle is a suggestion still to be decided, and is off by default. When it is off, a diagonal is pulses only. Every figure is a slider with a default, a range and a step, remembered on this device. A band clamp, on by default, keeps the tones away from the ticks, the clock, the chime, the tinkle, and the Newspaper corner bands.
+
+
+Louder square knocking (5 December 2026, local only, not published)
+
+- Square knocks (the rank and file drums, the metal ring or piano note, the rank tinkle and the hint contours) now go through their own bus in js/synth.js (createKnockBus): headroom, a soft tanh saturator and a fast limiter, with no positive makeup gain, so nothing clips.
+- Drum volume: default 100 percent became 300 percent, maximum 150 percent became 600 percent, same slider, step 10 percent. The six trippy presets keep their drum volume in the same proportion (three times the old values).
+- Measured offline in Chromium with a K-weighted 400 ms window on an e4 knock: old default -17.6 LUFS, peak -0.49 dBFS; new default -7.2 LUFS, peak -1.09 dBFS, about 10 dB louder, which is about twice as loud. Not tried on an iPhone 11. tests/knock-loudness.spec.js repeats the measurement.
+- The knock is denser and brighter because of the saturator. A phone that saved the old 100 percent keeps it, which is still about 6 dB louder than before.
+- There are no square rattles in the build yet. They are design only.

@@ -45,6 +45,67 @@ export function createMasterBus(ctx, volume = 1) {
   };
 }
 
+// Square knocking bus. Square drums, their metal ring or piano note, the rank tinkle and the
+// hint contours go through here before the master bus. The old path pushed their peaks about
+// 5 dB over full scale straight into the master compressor, so raising the drum volume added
+// almost nothing: at the old default (100 percent) the output peak was already -0.5 dBFS, and
+// at the old maximum (150 percent) it was -0.04 dBFS, only 0.5 dB louder.
+// This bus keeps the same sounds but gives the slider room to work:
+// 1. a headroom gain, so a hit at 300 percent sits inside the saturator's range;
+// 2. a soft tanh saturator (4x oversampled, so no aliasing), which makes the knock denser and
+//    adds upper harmonics, so the low rank drum is audible on a phone speaker;
+// 3. a fast limiter (ratio 20, 1 ms attack) with a slightly negative makeup gain, so the peak
+//    stays about 1 dB under full scale and nothing clips.
+// The master limiter stays downstream as a second safety stage.
+// Measured offline in Chromium with a BS.1770 K-weighted 400 ms window on the e4 knock
+// (rank drum, file drum, rising tinkle), through the real player: old default (100 percent)
+// -17.6 LUFS, peak -0.49 dBFS; new default (300 percent) -7.2 LUFS, peak -1.09 dBFS, which is
+// 10.4 dB louder, about twice as loud by the usual 10 dB = double rule; new maximum
+// (600 percent) -5.4 LUFS, peak -1.11 dBFS. tests/knock-loudness.spec.js repeats the
+// measurement. Not tried on a real iPhone 11.
+export const KNOCK_BUS = {
+  headroom: 0.5,
+  drive: 8,
+  limiter: { threshold: -5, knee: 3, ratio: 20, attack: 0.001, release: 0.12 },
+  makeupDb: -0.5,
+};
+
+export function createKnockBus(ctx, destination, overrides = {}) {
+  const settings = { ...KNOCK_BUS, ...overrides, limiter: { ...KNOCK_BUS.limiter, ...(overrides.limiter || {}) } };
+  const input = ctx.createGain();
+  input.gain.value = settings.headroom;
+  let tail = input;
+  if (ctx.createWaveShaper) {
+    const shaper = ctx.createWaveShaper();
+    const size = 2048;
+    const curve = new Float32Array(size);
+    const norm = Math.tanh(settings.drive);
+    for (let index = 0; index < size; index += 1) {
+      const x = (index / (size - 1)) * 2 - 1;
+      curve[index] = Math.tanh(settings.drive * x) / norm;
+    }
+    shaper.curve = curve;
+    shaper.oversample = '4x';
+    tail.connect(shaper);
+    tail = shaper;
+  }
+  if (ctx.createDynamicsCompressor) {
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = settings.limiter.threshold;
+    limiter.knee.value = settings.limiter.knee;
+    limiter.ratio.value = settings.limiter.ratio;
+    limiter.attack.value = settings.limiter.attack;
+    limiter.release.value = settings.limiter.release;
+    tail.connect(limiter);
+    tail = limiter;
+  }
+  const makeup = ctx.createGain();
+  makeup.gain.value = 10 ** (settings.makeupDb / 20);
+  tail.connect(makeup);
+  makeup.connect(destination);
+  return input;
+}
+
 export function playRecipe(ctx, destination, recipe, { when, rankDirection = 0, fileDirection = 0, gainScale = 1 } = {}) {
   const start = when ?? ctx.currentTime + 0.02;
   const nodes = [];

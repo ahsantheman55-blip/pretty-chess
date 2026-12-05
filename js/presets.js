@@ -39,7 +39,7 @@ export const PRESETS = [
     name: 'Moonlit cavern',
     description: 'Huge soft drums in a deep space, slow hovering ticks, and a watchful great clock. Pauses stretch out.',
     values: {
-      drumSize: 0.95, drumBass: 0.9, drumVolume: 1.2, drumVelocity: 0.25,
+      drumSize: 0.95, drumBass: 0.9, drumVolume: 3.6, drumVelocity: 0.25,
       tickSpeed: 0.25, tickVolume: 0.3, tempoOn: true,
       greatClockOn: true, greatClockVolume: 0.95, greatClockSensitivity: 0.7, greatClockOnce: true,
       pauseScale: 1.8, engineDepth: 12, fileGap: 0.55, soundVolume: 1,
@@ -53,7 +53,7 @@ export const PRESETS = [
     name: 'Electric ants',
     description: 'Tiny, hard, close-together drums and very fast ticks. Pauses are short. The engine looks a little way ahead.',
     values: {
-      drumSize: 0.05, drumBass: 0.15, drumVolume: 1.35, drumVelocity: 0.95,
+      drumSize: 0.05, drumBass: 0.15, drumVolume: 4.1, drumVelocity: 0.95,
       tickSpeed: 1, tickVolume: 0.7, tempoOn: true,
       greatClockOn: true, greatClockVolume: 0.4, greatClockSensitivity: 0.2, greatClockOnce: true,
       pauseScale: 0.45, engineDepth: 5, fileGap: 0.15, soundVolume: 1.1,
@@ -67,7 +67,7 @@ export const PRESETS = [
     name: 'Oracle at two plies',
     description: 'The engine looks only two plies ahead, so its mood swings, and the great clock is very ready to toll.',
     values: {
-      drumSize: 0.7, drumBass: 0.55, drumVolume: 1, drumVelocity: 0.4,
+      drumSize: 0.7, drumBass: 0.55, drumVolume: 3, drumVelocity: 0.4,
       tickSpeed: 0.4, tickVolume: 0.5, tempoOn: true,
       greatClockOn: true, greatClockVolume: 1, greatClockSensitivity: 0.95, greatClockOnce: false,
       pauseScale: 1.3, engineDepth: 2, fileGap: 0.5, soundVolume: 1,
@@ -81,7 +81,7 @@ export const PRESETS = [
     name: 'Thunder tea ceremony',
     description: 'The largest, bassiest drums, hard strikes, long pauses and a loud great clock, with slow ticks underneath.',
     values: {
-      drumSize: 1, drumBass: 1, drumVolume: 1.5, drumVelocity: 0.85,
+      drumSize: 1, drumBass: 1, drumVolume: 4.5, drumVelocity: 0.85,
       tickSpeed: 0.15, tickVolume: 0.55, tempoOn: true,
       greatClockOn: true, greatClockVolume: 1.2, greatClockSensitivity: 0.55, greatClockOnce: true,
       pauseScale: 2.2, engineDepth: 8, fileGap: 0.6, soundVolume: 1.15,
@@ -95,7 +95,7 @@ export const PRESETS = [
     name: 'Kaleidoscope corridor',
     description: 'Piano, equipment and quick ticks all at once, with a shallow three-ply engine.',
     values: {
-      drumSize: 0.35, drumBass: 0.6, drumVolume: 1.1, drumVelocity: 0.7,
+      drumSize: 0.35, drumBass: 0.6, drumVolume: 3.3, drumVelocity: 0.7,
       tickSpeed: 0.85, tickVolume: 0.6, tempoOn: true,
       greatClockOn: true, greatClockVolume: 0.65, greatClockSensitivity: 0.6, greatClockOnce: true,
       pauseScale: 0.8, engineDepth: 3, fileGap: 0.35, soundVolume: 1.05,
@@ -109,7 +109,7 @@ export const PRESETS = [
     name: 'Deep well, full strength',
     description: 'Large soft drums, a quiet hover, a rarer great clock, and the engine at full strength.',
     values: {
-      drumSize: 0.8, drumBass: 0.75, drumVolume: 0.9, drumVelocity: 0.35,
+      drumSize: 0.8, drumBass: 0.75, drumVolume: 2.7, drumVelocity: 0.35,
       tickSpeed: 0.35, tickVolume: 0.25, tempoOn: true,
       greatClockOn: true, greatClockVolume: 0.85, greatClockSensitivity: 0.3, greatClockOnce: true,
       pauseScale: 1.1, engineDepth: FULL_DEPTH, fileGap: 0.5, soundVolume: 0.95,
