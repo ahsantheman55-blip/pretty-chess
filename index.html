@@ -41,6 +41,92 @@
       <p id="current-move">Choose a game, then tap Play.</p>
     </section>
 
+    <section id="commentary-bot-section" aria-labelledby="ccb-heading">
+      <h2 id="ccb-heading">Chess Commentary Bot</h2>
+      <p class="switch-note">Tap any square or speak a square, piece, move, or chess question. Responses are spoken in British English and shown below.</p>
+
+      <div id="ccb-board" role="grid" aria-label="Chess Commentary Bot live board, rank 8 at the top"></div>
+      <p id="ccb-selected-status" class="switch-note">No square selected yet. Tap any square or name one below.</p>
+      <p id="ccb-variation-status" class="switch-note" role="status">On the main line.</p>
+
+      <div id="ccb-output" class="ccb-output" role="status" aria-live="polite" aria-atomic="true">Chess Commentary Bot is ready. Tap a square or ask a question about the position.</div>
+
+      <form id="ccb-form" class="ccb-form">
+        <div class="field">
+          <label for="ccb-command">Voice or text command</label>
+          <input id="ccb-command" type="text" autocomplete="off" placeholder="For example: f6 knight, is e4 in danger, what if Nf6, Consult mode">
+        </div>
+        <div class="buttons">
+          <button type="submit" id="ccb-send">Ask bot</button>
+          <button type="button" id="ccb-mic" aria-pressed="false">Speak command</button>
+        </div>
+        <p id="ccb-mic-note" class="switch-note"></p>
+      </form>
+
+      <h3>Play-Along Mode and help gradations</h3>
+      <div class="buttons" role="group" aria-label="Help gradation">
+        <button type="button" id="ccb-mode-no-help" aria-pressed="false">No-help mode</button>
+        <button type="button" id="ccb-mode-consult" aria-pressed="true">Consult mode</button>
+        <button type="button" id="ccb-mode-full-guidance" aria-pressed="false">Full-guidance mode</button>
+      </div>
+      <div class="buttons" role="group" aria-label="Commentary pacing">
+        <button type="button" id="ccb-pace-brief" aria-pressed="true">Brief mode</button>
+        <button type="button" id="ccb-pace-full" aria-pressed="false">Full mode</button>
+        <button type="button" id="ccb-pace-quiet" aria-pressed="false">Quiet mode</button>
+      </div>
+
+      <div class="switch-pair">
+        <button type="button" id="ccb-play-along-switch" class="toggle" role="switch" aria-checked="false" aria-describedby="ccb-play-along-note">
+          Play-Along opponent
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </button>
+      </div>
+      <p id="ccb-play-along-note" class="switch-note">When on, the bot plays the other side against you in a live side line. You can switch help gradations mid-game by voice or button.</p>
+
+      <div class="field">
+        <label for="ccb-user-side">Your side in Play-Along</label>
+        <select id="ccb-user-side">
+          <option value="w" selected>White</option>
+          <option value="b">Black</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="slider-head">
+          <label for="ccb-strength">Opponent strength</label>
+          <span id="ccb-strength-readout" class="readout" aria-hidden="true">Level 10, strong club player, about 1800 Elo</span>
+        </div>
+        <input id="ccb-strength" type="range" min="1" max="20" step="1" value="10" aria-valuetext="Level 10, strong club player, about 1800 Elo">
+      </div>
+      <div class="buttons">
+        <button type="button" id="ccb-opponent-move">Bot plays next move</button>
+      </div>
+
+      <h3>Branching side-line variations</h3>
+      <div class="buttons" role="group" aria-label="Variation controls">
+        <button type="button" id="ccb-var-start">Start variation</button>
+        <button type="button" id="ccb-var-back" disabled>Step back in line</button>
+        <button type="button" id="ccb-var-forward" disabled>Step forward in line</button>
+        <button type="button" id="ccb-var-compare">Compare lines</button>
+        <button type="button" id="ccb-var-return" disabled>Return to main line</button>
+      </div>
+
+      <h3>Board queries</h3>
+      <div class="buttons ccb-queries" role="group" aria-label="Quick board queries">
+        <button type="button" id="ccb-q-describe">Describe position</button>
+        <button type="button" id="ccb-q-danger">Danger</button>
+        <button type="button" id="ccb-q-strength">Strength</button>
+        <button type="button" id="ccb-q-flanks">Flanks</button>
+        <button type="button" id="ccb-q-plan">Plan</button>
+        <button type="button" id="ccb-q-candidates">Candidates</button>
+        <button type="button" id="ccb-q-role">Piece role</button>
+        <button type="button" id="ccb-q-phase">Phase</button>
+        <button type="button" id="ccb-q-kings">King safety</button>
+        <button type="button" id="ccb-q-pawns">Pawn structure</button>
+      </div>
+    </section>
+
+
     <section aria-labelledby="focus-heading">
       <h2 id="focus-heading">Follow one piece</h2>
       <p>Choose a piece to follow through the game. Daniel says more about it, its drums are louder, and other moves are summed up briefly. Stockfish still looks at the whole board.</p>

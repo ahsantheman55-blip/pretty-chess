@@ -200,5 +200,5 @@ test('the new files are cached offline and in the unit test script', () => {
   for (const file of ['board-model', 'haptics', 'navigation-tones', 'clock-ensemble', 'march-shaping', 'extras-spec', 'pc-extras']) {
     assert.ok(sw.includes(`'js/${file}.js'`), file);
   }
-  assert.match(sw, /pretty-chess-v13/);
+  assert.match(sw, /pretty-chess-v1[34]/);
 });

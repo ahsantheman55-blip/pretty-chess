@@ -113,6 +113,7 @@ import {
 } from './weave.js';
 import { TRAVEL_PACE, marchSchedule, travelPaceSpeech } from './travel-timing.js';
 import { initExtras } from './pc-extras.js';
+import { initCommentaryBot } from './commentary-ui.js';
 import {
   LOOP_PAUSE_MS,
   finishAction,
@@ -290,6 +291,7 @@ let waitTimer = 0;
 let moveStartedAt = 0;
 let soundTail = Promise.resolve();
 let extras = null;
+let commentaryBot = null;
 let lastLostPly = null;
 let enginePlies = 0;
 let audio = null;
@@ -886,6 +888,13 @@ refreshDrumSpeech();
 refreshTickSpeech();
 extras = initExtras({ ensureAudio, getFen: currentPositionFen, announce });
 extras.setPlayingProbe(() => playing);
+commentaryBot = initCommentaryBot({
+  getMainFen: currentPositionFen,
+  getMainPly: () => ply,
+  analyseWithEngine: async (fen) => (engineReady ? engine.analyse(fen, { priority: true }) : null),
+  speak: (text) => { if (voiceOn) speaker.speak(text, rate(), danielVolume()); },
+  announce,
+});
 greatClockVolumeReadout.textContent = `${Math.round(Number(greatClockVolumeInput.value) * 100)}%`;
 greatClockVolumeInput.setAttribute('aria-valuetext', greatClockVolumeSpeech(Number(greatClockVolumeInput.value)));
 greatClockSensitivityReadout.textContent = qualityWord(Number(greatClockSensitivityInput.value), SENSITIVITY_WORDS);
@@ -1089,6 +1098,7 @@ function onPrevious() {
   ply -= 1;
   focusAnalysis();
   render();
+  commentaryBot?.onMainPositionChange({ prevFen: fens[ply + 2] || currentPositionFen(), nextFen: currentPositionFen(), moveObj: moves[ply + 1] || null, direction: 'backward' });
   if (ply < 0) {
     sayUser(my, 'At the start. White to move.');
     return;
@@ -1172,6 +1182,7 @@ function showMove(my, { autoplay, withIntro }) {
   extras?.onMoveStarted();
   focusAnalysis();
   render();
+  commentaryBot?.onMainPositionChange({ prevFen: fens[ply] || null, nextFen: currentPositionFen(), moveObj: moves[ply] || null, direction: 'forward' });
   if (commentary && (gatesOn || equipmentOn)) {
     utter(moveText, my, () => speakCommentary(my, commentary, () => followUp(my, autoplay, text, early.length > 0)));
     return;
@@ -1481,6 +1492,7 @@ function halt() {
 
 function render() {
   extras?.onRender();
+  commentaryBot?.onRender();
   const total = gameLength();
   if (!game) {
     moveCount.textContent = 'No game yet.';

@@ -399,3 +399,38 @@ input[type="search"] {
 .explorer-cell.light { background: var(--surface); }
 .explorer-cell.dark { background: var(--track); }
 .explorer-cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+
+/* Chess Commentary Bot */
+#ccb-board { margin-top: 0.8rem; max-width: 26rem; }
+.ccb-cell.selected {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.ccb-output {
+  margin-top: 0.8rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+}
+.ccb-form input[type="text"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.75rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+}
+#commentary-bot-section button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.ccb-queries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
